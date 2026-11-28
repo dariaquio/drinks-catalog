@@ -8,17 +8,18 @@
 </head>
 <body>
 
-  <header>
+  <header class="site-header">
     <h1>Каталог рецептів напоїв</h1>
-    <nav>
-      <a href="#hot-drinks">Гарячі напої</a>
-      <a href="#cold-drinks">Холодні напої</a>
-      <a href="#alco-cocktails">Коктейлі</a>
-      <a href="#non-alco-cocktails">Безалкогольні коктейлі</a>
+    <nav class="main-nav" aria-label="Категорії напоїв">
+      <a href="#recipes" data-filter="all">Усі напої</a>
+      <a href="#recipes" data-filter="hot">Гарячі напої</a>
+      <a href="#recipes" data-filter="cold">Холодні напої</a>
+      <a href="#recipes" data-filter="alco">Коктейлі</a>
+      <a href="#recipes" data-filter="non-alco">Безалкогольні коктейлі</a>
     </nav>
 
-    <form action="#" method="get" role="search">
-    <div>
+    <form action="#" method="get" role="search" class="search-form">
+    <div class="search-form__row">
       <label for="search-drink">Пошук за назвою:</label>
       <input type="search" id="search-drink" name="query" placeholder="Введіть назву">
       <button type="submit">Знайти</button>
@@ -27,11 +28,13 @@
 
   </header>
 
+  <div class="layout">
+
   <main>
 
   <section id="filters">
     <h2>Фільтр</h2>
-    <form action="#" method="get">
+    <form action="#" method="get" class="filter-form">
       <label for="filter-type">Тип напою:</label>
       <select id="filter-type" name="type">
         <option value="all">Всі</option>
@@ -47,87 +50,79 @@
   <section id="recipes">
     <h2>Рецепти напоїв</h2>
 
-    <section id="hot-drinks">
-      <h3>Гарячі напої</h3>
-
-      <article class="card">
+    <div class="cards" id="drinks-list">
+      <article class="card" data-type="hot">
         <img src="assets/img/coffee.jpeg" alt="Чашка свіжозвареної чорної кави">
-        <h4>Кава</h4>
+        <p class="card__type">Гарячий напій</p>
+        <h3>Кава</h3>
         <p>Час приготування: 5 хв</p>
         <p>Класична ароматна кава середнього обсмаження для бадьорого початку дня.</p>
         <a href="#details-coffee">Детальніше</a>
       </article>
 
-      <article class="card">
+      <article class="card" data-type="hot">
         <img src="assets/img/tea.jpeg" alt="Прозора чашка гарячого чорного чаю">
-        <h4>Чай</h4>
+        <p class="card__type">Гарячий напій</p>
+        <h3>Чай</h3>
         <p>Час приготування: 3 хв</p>
         <p>Традиційний зігріваючий напій із добірного чайного листя.</p>
         <a href="#details-tea">Детальніше</a>
       </article>
-    </section>
 
-    <section id="cold-drinks">
-      <h3>Холодні напої</h3>
-
-      <article class="card">
+      <article class="card" data-type="cold">
         <img src="assets/img/mors.jpeg" alt="Глечик та склянка ягідного морсу насиченого червоного кольору">
-        <h4>Ягідний морс</h4>
+        <p class="card__type">Холодний напій</p>
+        <h3>Ягідний морс</h3>
         <p>Час приготування: 15 хв</p>
         <p>Освіжаючий напій із натуральних лісових ягід з легкою кислинкою.</p>
         <a href="#details-mors">Детальніше</a>
       </article>
 
-      <article class="card">
+      <article class="card" data-type="cold">
         <img src="assets/img/fresh.jpeg" alt="Склянка свіжовичавленого соку зі шматочками апельсина">
-        <h4>Апельсиновий фреш</h4>
+        <p class="card__type">Холодний напій</p>
+        <h3>Апельсиновий фреш</h3>
         <p>Час приготування: 5 хв</p>
         <p>100% натуральний сік прямого віджиму, багатий на вітамін C.</p>
         <a href="#details-fresh">Детальніше</a>
       </article>
-    </section>
 
-    <section id="alco-cocktails">
-      <h3>Коктейлі</h3>
-
-      <article class="card">
+      <article class="card" data-type="alco">
         <img src="assets/img/aperol.jpeg" alt="Келих коктейлю Апероль Шпритц з льодом і скибкою апельсина">
-        <h4>Апероль Шприц</h4>
+        <p class="card__type">Коктейль</p>
+        <h3>Апероль Шприц</h3>
         <p>Час приготування: 5 хв</p>
         <p>Популярний італійський аперитив із легкою цитрусовою гірчинкою.</p>
         <a href="#details-aperol">Детальніше</a>
       </article>
 
-      <article class="card">
+      <article class="card" data-type="alco">
         <img src="assets/img/mojito.jpeg" alt="Склянка коктейлю мохіто з листочками м'яти та шматочками лайма">
-        <h4>Мохіто</h4>
+        <p class="card__type">Коктейль</p>
+        <h3>Мохіто</h3>
         <p>Час приготування: 7 хв</p>
         <p>Освіжаючий напій із ідеальним балансом солодкуватості, цитрусу та свіжої м'яти.</p>
         <a href="#details-mojito">Детальніше</a>
       </article>
 
-    </section>
-
-    <section id="non-alco-cocktails">
-      <h3>Безалкогольні коктейлі</h3>
-
-      <article class="card">
+      <article class="card" data-type="non-alco">
         <img src="assets/img/mojito-virgin.jpeg" alt="Висока склянка безалкогольного мохіто з лаймом, м'ятою та льодом">
-        <h4>Мохіто б/а</h4>
+        <p class="card__type">Безалкогольний коктейль</p>
+        <h3>Мохіто б/а</h3>
         <p>Час приготування: 7 хв</p>
         <p>Охолоджуючий мікс соку свіжого лайма, тростинного цукру, м'яти та содової.</p>
         <a href="#details-mojito-virgin">Детальніше</a>
       </article>
 
-      <article class="card">
+      <article class="card" data-type="non-alco">
         <img src="assets/img/pina-colada.jpeg" alt="Коктейль Піна Колада у високому келиху з ананасом">
-        <h4>Піна Колада б/а</h4>
+        <p class="card__type">Безалкогольний коктейль</p>
+        <h3>Піна Колада б/а</h3>
         <p>Час приготування: 5 хв</p>
         <p>Ніжний тропічний напій з вираженим кокосово-ананасовим кремовим смаком.</p>
         <a href="#details-pina-colada">Детальніше</a>
       </article>
-
-    </section>
+    </div>
   </section>
 
   </main>
@@ -239,7 +234,7 @@
     </article>
 
     <article id="details-mojito-virgin">
-      <h3>Мохіто безалкогольний (Virgin)</h3>
+      <h3>Мохіто безалкогольний</h3>
       <h4>Інгредієнти</h4>
       <ul>
         <li>Свіжа м'ята — 8–10 листочків</li>
@@ -275,6 +270,8 @@
       </ol>
     </article>
   </aside>
+
+  </div>
 
   <footer>
     <p>&copy; 2026 Каталог рецептів напоїв.</p>
