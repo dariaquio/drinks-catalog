@@ -54,8 +54,10 @@
   <section id="recipes">
     <h2>Рецепти напоїв</h2>
 
+    <p id="drinks-count" class="drinks-count">Безалкогольних рецептів: —</p>
+
     <div class="cards" id="drinks-list">
-      <article class="card" data-type="hot">
+      <article class="card card--example" data-type="hot">
         <img src="assets/img/coffee.jpeg" alt="Чашка свіжозвареної чорної кави">
         <p class="card__badge"><span class="badge badge--hot">Гарячий напій</span></p>
         <h3>Кава</h3>
@@ -65,90 +67,6 @@
         </p>
         <p>Класична ароматна кава середнього обсмаження для бадьорого початку дня.</p>
         <a href="#details-coffee">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="hot">
-        <img src="assets/img/tea.jpeg" alt="Прозора чашка гарячого чорного чаю">
-        <p class="card__badge"><span class="badge badge--hot">Гарячий напій</span></p>
-        <h3>Чай</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 3 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Легко</span>
-        </p>
-        <p>Традиційний зігріваючий напій із добірного чайного листя.</p>
-        <a href="#details-tea">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="cold">
-        <img src="assets/img/mors.jpeg" alt="Глечик та склянка ягідного морсу насиченого червоного кольору">
-        <p class="card__badge"><span class="badge badge--cold">Холодний напій</span></p>
-        <h3>Ягідний морс</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 15 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Середньо</span>
-        </p>
-        <p>Освіжаючий напій із натуральних лісових ягід з легкою кислинкою.</p>
-        <a href="#details-mors">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="cold">
-        <img src="assets/img/fresh.jpeg" alt="Склянка свіжовичавленого соку зі шматочками апельсина">
-        <p class="card__badge"><span class="badge badge--cold">Холодний напій</span></p>
-        <h3>Апельсиновий фреш</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 5 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Легко</span>
-        </p>
-        <p>100% натуральний сік прямого віджиму, багатий на вітамін C.</p>
-        <a href="#details-fresh">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="alco">
-        <img src="assets/img/aperol.jpeg" alt="Келих коктейлю Апероль Шпритц з льодом і скибкою апельсина">
-        <p class="card__badge"><span class="badge badge--alco">Коктейль</span></p>
-        <h3>Апероль Шприц</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 5 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Легко</span>
-        </p>
-        <p>Популярний італійський аперитив із легкою цитрусовою гірчинкою.</p>
-        <a href="#details-aperol">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="alco">
-        <img src="assets/img/mojito.jpeg" alt="Склянка коктейлю мохіто з листочками м'яти та шматочками лайма">
-        <p class="card__badge"><span class="badge badge--alco">Коктейль</span></p>
-        <h3>Мохіто</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 7 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Середньо</span>
-        </p>
-        <p>Освіжаючий напій із ідеальним балансом солодкуватості, цитрусу та свіжої м'яти.</p>
-        <a href="#details-mojito">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="non-alco">
-        <img src="assets/img/mojito-virgin.jpeg" alt="Висока склянка безалкогольного мохіто з лаймом, м'ятою та льодом">
-        <p class="card__badge"><span class="badge badge--non-alco">Безалкогольний коктейль</span></p>
-        <h3>Мохіто б/а</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 7 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Середньо</span>
-        </p>
-        <p>Охолоджуючий мікс соку свіжого лайма, тростинного цукру, м'яти та содової.</p>
-        <a href="#details-mojito-virgin">Детальніше</a>
-      </article>
-
-      <article class="card" data-type="non-alco">
-        <img src="assets/img/pina-colada.jpeg" alt="Коктейль Піна Колада у високому келиху з ананасом">
-        <p class="card__badge"><span class="badge badge--non-alco">Безалкогольний коктейль</span></p>
-        <h3>Піна Колада б/а</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 5 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Середньо</span>
-        </p>
-        <p>Ніжний тропічний напій з вираженим кокосово-ананасовим кремовим смаком.</p>
-        <a href="#details-pina-colada">Детальніше</a>
       </article>
     </div>
   </section>
@@ -305,6 +223,6 @@
     <p>&copy; 2026 Каталог рецептів напоїв.</p>
     <p>Розробник: Костюк Дарʼя</p>
   </footer>
-  
+
 </body>
 </html>

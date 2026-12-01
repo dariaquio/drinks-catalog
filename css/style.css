@@ -4,22 +4,21 @@
   --color-accent: #b4470f;
   --color-accent-hover: #8e3a0b;
   --color-accent-light: #f2a65a;   
-  --color-bg: #fff8f0;
+  --color-bg: #fff8f0;          
   --color-surface: #ffffff;
   --color-surface-warm: #fdf0e4;
   --color-border: #ecd9c6;
-  --color-text: #2b1a14;      
-  --color-text-muted: #6b4a3e;    
+  --color-text: #2b1a14;          
+  --color-text-muted: #6b4a3e;     
   --badge-hot: #a0360f;
   --badge-cold: #1d5f7a;
   --badge-alco: #6a1b52;
   --badge-non-alco: #2e6b30;
 
-
   --fs-small: 0.875rem; 
-  --fs-base: 1rem;     
-  --fs-h3: 1.25rem;    
-  --fs-h2: 1.75rem;     
+  --fs-base: 1rem;      
+  --fs-h3: 1.25rem;     
+  --fs-h2: 1.75rem;      
   --fs-h1: 2.25rem;      
 
   --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -58,7 +57,6 @@ h2 {
   margin: 0 0 var(--space);
 }
 
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -70,12 +68,10 @@ h2 {
   border: 0;
 }
 
-
 img {
   max-width: 100%;
   height: auto;
 }
-
 
 button,
 .btn {
@@ -84,7 +80,7 @@ button,
   font-weight: 700;
   padding: 8px 16px;
   background-color: var(--color-accent);
-  color: #ffffff;              
+  color: #ffffff;           
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -132,7 +128,7 @@ textarea {
 .site-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  color: #ffffff;              
+  color: #ffffff;           
 }
 
 .main-nav {
@@ -142,7 +138,7 @@ textarea {
 }
 
 .main-nav a {
-  color: #ffe8cc;             
+  color: #ffe8cc;              
   text-decoration: none;
   font-weight: 700;
 }
@@ -326,7 +322,7 @@ aside#recipe-details h3 {
 aside#recipe-details h4 {
   font-size: var(--fs-base);
   margin: 12px 0 4px;
-  color: var(--color-accent);
+  color: var(--color-accent);  
 }
 
 aside#recipe-details ol,
@@ -339,7 +335,7 @@ aside#recipe-details ul {
 footer {
   text-align: center;
   background-color: var(--color-text);
-  color: #e9d7c6;             
+  color: #e9d7c6;              
   padding: 20px var(--space) 28px;
   font-size: var(--fs-small);
 }
@@ -407,4 +403,15 @@ footer p {
     max-height: calc(100vh - 32px);
     overflow-y: auto;
   }
+}
+
+
+.drinks-count {
+  margin: -6px 0 16px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.card.non-alcoholic {
+  border-left: 5px solid var(--badge-non-alco);
 }
