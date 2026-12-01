@@ -1,60 +1,15 @@
 console.log('app.js підключено');
 
-const TYPE_LABELS = {
-    hot: 'Гарячий напій',
-    cold: 'Холодний напій',
-    alco: 'Коктейль',
-    'non-alco': 'Безалкогольний коктейль',
-};
-
-const drinks = [
-    { id: 1, slug: 'coffee', name: 'Кава', type: 'hot', alcohol: false, timeMinutes: 5, difficulty: 'Легко',
-      image: 'assets/img/coffee.jpeg', alt: 'Чашка свіжозвареної чорної кави',
-      description: 'Класична ароматна кава середнього обсмаження для бадьорого початку дня.' },
-    { id: 2, slug: 'tea', name: 'Чай', type: 'hot', alcohol: false, timeMinutes: 3, difficulty: 'Легко',
-      image: 'assets/img/tea.jpeg', alt: 'Прозора чашка гарячого чорного чаю',
-      description: 'Традиційний зігріваючий напій із добірного чайного листя.' },
-    { id: 3, slug: 'mors', name: 'Ягідний морс', type: 'cold', alcohol: false, timeMinutes: 15, difficulty: 'Середньо',
-      image: 'assets/img/mors.jpeg', alt: 'Глечик та склянка ягідного морсу насиченого червоного кольору',
-      description: 'Освіжаючий напій із натуральних лісових ягід з легкою кислинкою.' },
-    { id: 4, slug: 'fresh', name: 'Апельсиновий фреш', type: 'cold', alcohol: false, timeMinutes: 5, difficulty: 'Легко',
-      image: 'assets/img/fresh.jpeg', alt: 'Склянка свіжовичавленого соку зі шматочками апельсина',
-      description: '100% натуральний сік прямого віджиму, багатий на вітамін C.' },
-    { id: 5, slug: 'aperol', name: 'Апероль Шприц', type: 'alco', alcohol: true, timeMinutes: 5, difficulty: 'Легко',
-      image: 'assets/img/aperol.jpeg', alt: 'Келих коктейлю Апероль Шпритц з льодом і скибкою апельсина',
-      description: 'Популярний італійський аперитив із легкою цитрусовою гірчинкою.' },
-    { id: 6, slug: 'mojito', name: 'Мохіто', type: 'alco', alcohol: true, timeMinutes: 7, difficulty: 'Середньо',
-      image: 'assets/img/mojito.jpeg', alt: "Склянка коктейлю мохіто з листочками м'яти та шматочками лайма",
-      description: "Освіжаючий напій із ідеальним балансом солодкуватості, цитрусу та свіжої м'яти." },
-    { id: 7, slug: 'mojito-virgin', name: 'Мохіто б/а', type: 'non-alco', alcohol: false, timeMinutes: 7, difficulty: 'Середньо',
-      image: 'assets/img/mojito-virgin.jpeg', alt: "Висока склянка безалкогольного мохіто з лаймом, м'ятою та льодом",
-      description: "Охолоджуючий мікс соку свіжого лайма, тростинного цукру, м'яти та содової." },
-    { id: 8, slug: 'pina-colada', name: 'Піна Колада б/а', type: 'non-alco', alcohol: false, timeMinutes: 5, difficulty: 'Середньо',
-      image: 'assets/img/pina-colada.jpeg', alt: 'Коктейль Піна Колада у високому келиху з ананасом',
-      description: 'Ніжний тропічний напій з вираженим кокосово-ананасовим кремовим смаком.' },
-];
+const drinks = [...initialDrinks];
 
 const isQuick = time => time <= 5;
 
-function printNonAlcoholic(list) {
-    let count = 0;
-    for (const drink of list) {
-        if (drink.alcohol === false) {
-            count++;
-            console.log(`${count}. ${drink.name} — ${drink.timeMinutes} хв`);
-        }
-    }
-    return count;
-}
 
 const listContainer = document.querySelector('#drinks-list');
 const drinksCount = document.querySelector('#drinks-count');
+const detailsContent = document.querySelector('#details-content');
 
-const staticExample = document.querySelector('.card--example');
-if (staticExample) {
-    staticExample.remove();
-    console.log('Статичну картку-приклад видалено з DOM');
-}
+document.querySelector('.card--example')?.remove();
 
 function createEl(tag, className, text) {
     const el = document.createElement(tag);
@@ -73,24 +28,19 @@ function createMetaItem(icon, hiddenLabel, value) {
 
 function createDrinkCard(drink) {
     const card = createEl('article', 'card');
-
     card.dataset.time = drink.timeMinutes;
     card.dataset.type = drink.type;
     card.dataset.id = drink.id;
-
-    if (!drink.alcohol) {
-        card.classList.add('non-alcoholic');
-    }
+    if (!drink.alcohol) card.classList.add('non-alcoholic');
+    if (isQuick(drink.timeMinutes)) card.classList.add('quick');
 
     const img = document.createElement('img');
     img.src = drink.image;
-    img.setAttribute('alt', drink.alt);      
+    img.alt = drink.alt;
     img.loading = 'lazy';
 
     const badgeWrap = createEl('p', 'card__badge');
     badgeWrap.append(createEl('span', `badge badge--${drink.type}`, TYPE_LABELS[drink.type]));
-
-    const title = createEl('h3', '', drink.name);
 
     const meta = createEl('p', 'card__meta');
     meta.append(
@@ -98,17 +48,20 @@ function createDrinkCard(drink) {
         createMetaItem('📶', 'Складність:', drink.difficulty)
     );
 
-    const desc = createEl('p', 'card__desc', drink.description);
+    const link = createEl('a', 'details-link', 'Детальніше');
+    link.href = '#recipe-details';
+    link.dataset.id = drink.id;
 
-    const link = createEl('a', '', 'Детальніше');
-    link.href = `#details-${drink.slug}`;
-
-    card.append(img, badgeWrap, title, meta, desc, link);
+    card.append(img, badgeWrap, createEl('h3', '', drink.name), meta,
+        createEl('p', 'card__desc', drink.description), link);
     return card;
 }
 
 function renderDrinks(list) {
-    listContainer.innerHTML = '';        
+    listContainer.innerHTML = '';
+    if (list.length === 0) {
+        listContainer.append(createEl('p', 'empty-message', 'За обраним фільтром рецептів не знайдено.'));
+    }
     for (const drink of list) {
         listContainer.append(createDrinkCard(drink));
     }
@@ -116,15 +69,150 @@ function renderDrinks(list) {
 }
 
 function updateCount(list) {
-    let nonAlcoholic = 0;
-    list.forEach(drink => {
-        if (!drink.alcohol) nonAlcoholic++;
-    });
-    drinksCount.textContent = `Безалкогольних рецептів: ${nonAlcoholic} з ${list.length}`;
+    const nonAlcoholic = list.filter(drink => !drink.alcohol).length;
+    drinksCount.textContent = `Показано рецептів: ${list.length}. Безалкогольних: ${nonAlcoholic}`;
 }
 
-renderDrinks(drinks);
+function showDetails(drink) {
+    const ingredients = drink.ingredients.length
+        ? `<h4>Інгредієнти</h4><ul>${drink.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>`
+        : '';
+    const steps = drink.steps.length
+        ? `<h4>Кроки приготування</h4><ol>${drink.steps.map(s => `<li>${s}</li>`).join('')}</ol>`
+        : '';
+    const instructions = drink.instructions
+        ? `<h4>Спосіб приготування</h4><p>${drink.instructions.replace(/\n/g, '<br>')}</p>`
+        : '';
 
+    detailsContent.innerHTML = `
+        <article class="details-card">
+            <h3>${drink.name}</h3>
+            <p class="card__meta">⏱ ${drink.timeMinutes} хв · ${TYPE_LABELS[drink.type]}</p>
+            ${ingredients}${steps}${instructions}
+        </article>`;
+}
+
+
+const filterForm = document.querySelector('#filter-form');
+const filterType = document.querySelector('#filter-type');
+const onlyNonAlco = document.querySelector('#only-non-alco');
+
+function getFilteredDrinks() {
+    const type = filterType.value;
+    return drinks.filter(drink => {
+        if (onlyNonAlco.checked && drink.alcohol) return false;
+        return type === 'all' || drink.type === type;
+    });
+}
+
+function applyFilters() {
+    renderDrinks(getFilteredDrinks());
+}
+
+onlyNonAlco.addEventListener('change', () => {
+    console.log('Чекбокс «лише безалкогольні»:', onlyNonAlco.checked);
+    applyFilters();
+});
+
+filterType.addEventListener('change', applyFilters);
+
+filterForm.addEventListener('submit', event => {
+    event.preventDefault();
+    applyFilters();
+});
+
+document.querySelector('.main-nav').addEventListener('click', event => {
+    const link = event.target.closest('a[data-filter]');
+    if (!link) return;
+    filterType.value = link.dataset.filter;
+    onlyNonAlco.checked = false;
+    applyFilters();
+});
+
+listContainer.addEventListener('click', event => {
+    const link = event.target.closest('.details-link');
+    if (!link) return;
+    const drink = drinks.find(d => d.id === Number(link.dataset.id));
+    if (drink) showDetails(drink);
+});
+
+
+const addForm = document.querySelector('#add-form');
+const nameInput = document.querySelector('#drink-name');
+const typeSelect = document.querySelector('#drink-type');
+const timeInput = document.querySelector('#drink-time');
+const instructionsInput = document.querySelector('#drink-instructions');
+const alcoholCheckbox = document.querySelector('#drink-alcohol');
+const formMessage = document.querySelector('#add-form-message');
+
+function showFieldError(input, message) {
+    input.setCustomValidity(message);
+    input.classList.toggle('is-invalid', message !== '');
+    document.querySelector(`#${input.id}-error`).textContent = message;
+}
+
+function validateTime() {
+    const value = timeInput.value;
+    if (value === '') {
+        showFieldError(timeInput, 'Вкажіть час приготування');
+    } else if (Number(value) <= 0) {
+        showFieldError(timeInput, 'Час приготування має бути більшим за 0 хвилин');
+    } else if (!Number.isInteger(Number(value))) {
+        showFieldError(timeInput, 'Вкажіть ціле число хвилин');
+    } else {
+        showFieldError(timeInput, '');    
+    }
+}
+
+function validateName() {
+    const name = nameInput.value.trim();
+    if (name === '') {
+        showFieldError(nameInput, 'Введіть назву напою');
+    } else if (name.length < 2) {
+        showFieldError(nameInput, 'Назва має містити щонайменше 2 символи');
+    } else {
+        showFieldError(nameInput, '');
+    }
+}
+
+timeInput.addEventListener('input', validateTime);
+nameInput.addEventListener('input', validateName);
+
+addForm.addEventListener('submit', event => {
+    event.preventDefault();               
+
+    validateName();
+    validateTime();
+    if (!addForm.checkValidity()) {
+        addForm.reportValidity();
+        formMessage.textContent = '';
+        return;
+    }
+
+    const name = nameInput.value.trim();
+    const newDrink = {
+        id: Date.now(),
+        slug: `custom-${Date.now()}`,
+        name,
+        type: typeSelect.value,
+        alcohol: alcoholCheckbox.checked,
+        timeMinutes: Number(timeInput.value),
+        difficulty: 'Власний рецепт',
+        image: PLACEHOLDER_IMAGE,
+        alt: `Ілюстрація-заглушка для напою «${name}»`,
+        description: 'Рецепт додано через форму.',
+        ingredients: [],
+        steps: [],
+        instructions: instructionsInput.value.trim(),
+    };
+
+    drinks.push(newDrink);
+    console.log('Додано рецепт:', newDrink);
+
+    applyFilters();
+    addForm.reset();
+    formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
+});
+
+renderDrinks(drinks);
 console.log(`Відрендерено карток: ${listContainer.children.length}`);
-console.log('Безалкогольні рецепти:');
-printNonAlcoholic(drinks);

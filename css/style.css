@@ -4,12 +4,12 @@
   --color-accent: #b4470f;
   --color-accent-hover: #8e3a0b;
   --color-accent-light: #f2a65a;   
-  --color-bg: #fff8f0;          
+  --color-bg: #fff8f0;           
   --color-surface: #ffffff;
   --color-surface-warm: #fdf0e4;
   --color-border: #ecd9c6;
   --color-text: #2b1a14;          
-  --color-text-muted: #6b4a3e;     
+  --color-text-muted: #6b4a3e;    
   --badge-hot: #a0360f;
   --badge-cold: #1d5f7a;
   --badge-alco: #6a1b52;
@@ -80,7 +80,7 @@ button,
   font-weight: 700;
   padding: 8px 16px;
   background-color: var(--color-accent);
-  color: #ffffff;           
+  color: #ffffff;            
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -128,7 +128,7 @@ textarea {
 .site-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  color: #ffffff;           
+  color: #ffffff;        
 }
 
 .main-nav {
@@ -138,7 +138,7 @@ textarea {
 }
 
 .main-nav a {
-  color: #ffe8cc;              
+  color: #ffe8cc;             
   text-decoration: none;
   font-weight: 700;
 }
@@ -335,7 +335,7 @@ aside#recipe-details ul {
 footer {
   text-align: center;
   background-color: var(--color-text);
-  color: #e9d7c6;              
+  color: #e9d7c6;            
   padding: 20px var(--space) 28px;
   font-size: var(--fs-small);
 }
@@ -414,4 +414,84 @@ footer p {
 
 .card.non-alcoholic {
   border-left: 5px solid var(--badge-non-alco);
+}
+
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-field input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: var(--space);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--color-accent-light);
+  border-radius: var(--radius);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field-error {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: #a4161a;               
+}
+
+.is-invalid {
+  border-color: #a4161a;
+  background-color: #fff3f3;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-message {
+  margin: 0;
+  font-weight: 700;
+  color: var(--badge-non-alco);
+}
+
+.empty-message,
+.details-placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.details-card .card__meta {
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 600px) {
+  .add-form {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
 }
