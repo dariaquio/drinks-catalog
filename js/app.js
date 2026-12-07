@@ -28,11 +28,11 @@ function createMetaItem(icon, hiddenLabel, value) {
 
 function createDrinkCard(drink) {
     const card = createEl('article', 'card');
-    card.dataset.time = drink.timeMinutes;
+    if (drink.timeMinutes) card.dataset.time = drink.timeMinutes;
     card.dataset.type = drink.type;
     card.dataset.id = drink.id;
     if (!drink.alcohol) card.classList.add('non-alcoholic');
-    if (isQuick(drink.timeMinutes)) card.classList.add('quick');
+    if (drink.timeMinutes && isQuick(drink.timeMinutes)) card.classList.add('quick');
 
     const img = document.createElement('img');
     img.src = drink.image;
@@ -43,10 +43,10 @@ function createDrinkCard(drink) {
     badgeWrap.append(createEl('span', `badge badge--${drink.type}`, TYPE_LABELS[drink.type]));
 
     const meta = createEl('p', 'card__meta');
-    meta.append(
-        createMetaItem('⏱', 'Час приготування:', `${drink.timeMinutes} хв`),
-        createMetaItem('📶', 'Складність:', drink.difficulty)
-    );
+    if (drink.timeMinutes) {
+        meta.append(createMetaItem('⏱', 'Час приготування:', `${drink.timeMinutes} хв`));
+    }
+    meta.append(createMetaItem('📶', 'Складність:', drink.difficulty));
 
     const link = createEl('a', 'details-link', 'Детальніше');
     link.href = '#recipe-details';
@@ -57,15 +57,15 @@ function createDrinkCard(drink) {
     return card;
 }
 
-function renderDrinks(list) {
-    listContainer.innerHTML = '';
+function renderDrinks(list, container = listContainer) {
+    container.innerHTML = '';
     if (list.length === 0) {
-        listContainer.append(createEl('p', 'empty-message', 'За обраним фільтром рецептів не знайдено.'));
+        container.append(createEl('p', 'empty-message', 'За обраним фільтром рецептів не знайдено.'));
     }
     for (const drink of list) {
-        listContainer.append(createDrinkCard(drink));
+        container.append(createDrinkCard(drink));
     }
-    updateCount(list);
+    if (container === listContainer) updateCount(list);
 }
 
 function updateCount(list) {
@@ -87,7 +87,7 @@ function showDetails(drink) {
     detailsContent.innerHTML = `
         <article class="details-card">
             <h3>${drink.name}</h3>
-            <p class="card__meta">⏱ ${drink.timeMinutes} хв · ${TYPE_LABELS[drink.type]}</p>
+            <p class="card__meta">${drink.timeMinutes ? `⏱ ${drink.timeMinutes} хв · ` : ''}${TYPE_LABELS[drink.type]}</p>
             ${ingredients}${steps}${instructions}
         </article>`;
 }
@@ -179,7 +179,7 @@ timeInput.addEventListener('input', validateTime);
 nameInput.addEventListener('input', validateName);
 
 addForm.addEventListener('submit', event => {
-    event.preventDefault();               
+    event.preventDefault();                
 
     validateName();
     validateTime();
@@ -214,5 +214,116 @@ addForm.addEventListener('submit', event => {
     formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
 });
 
+const API_URL = 'https://www.thecocktaildb.com/api/json/v1/1/search.php';
+const DEFAULT_QUERY = 'margarita';
+
+const searchForm = document.querySelector('#search-form');
+const searchInput = document.querySelector('#search-drink');
+const apiList = document.querySelector('#api-list');
+const apiStatus = document.querySelector('#api-status');
+const apiError = document.querySelector('#api-error');
+const apiRefresh = document.querySelector('#api-refresh');
+
+let apiDrinks = [];          
+let lastQuery = DEFAULT_QUERY;
+
+const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
+
+function mapApiDrink(apiDrink) {
+    const ingredients = [];
+    for (let i = 1; i <= 15; i++) {
+        const ingredient = apiDrink[`strIngredient${i}`];
+        const measure = apiDrink[`strMeasure${i}`];
+        if (ingredient) {
+            ingredients.push(measure ? `${ingredient} — ${measure.trim()}` : ingredient);
+        }
+    }
+    const alcohol = apiDrink.strAlcoholic === 'Alcoholic';
+    const instructions = apiDrink.strInstructions || '';
+    return {
+        id: `api-${apiDrink.idDrink}`,
+        apiId: apiDrink.idDrink,
+        name: apiDrink.strDrink,
+        type: alcohol ? 'alco' : 'non-alco',
+        alcohol,
+        timeMinutes: null,                 
+        difficulty: apiDrink.strCategory || 'Коктейль',
+        image: apiDrink.strDrinkThumb || PLACEHOLDER_IMAGE,
+        alt: `Коктейль ${apiDrink.strDrink}`,
+        description: shorten(instructions, 110),
+        ingredients,
+        steps: [],
+        instructions,
+    };
+}
+
+function setLoading(isLoading) {
+    apiStatus.classList.toggle('is-loading', isLoading);
+    apiRefresh.disabled = isLoading;
+    if (isLoading) apiStatus.textContent = 'Завантаження…';
+}
+
+function showApiError(message) {
+    apiError.textContent = message;
+    apiError.hidden = message === '';
+}
+
+async function loadCocktails(query = lastQuery) {
+    lastQuery = query;
+    setLoading(true);
+    showApiError('');
+    try {
+        const url = `${API_URL}?s=${encodeURIComponent(query)}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`Сервер відповів кодом ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Відповідь TheCocktailDB:', data);
+
+        if (!Array.isArray(data.drinks)) {
+            apiDrinks = [];
+            apiList.innerHTML = '';
+            showApiError(`Рецептів за такою назвою не знайдено («${query}»).`);
+            apiStatus.textContent = 'Знайдено: 0';
+            return;
+        }
+
+        apiDrinks = data.drinks.map(mapApiDrink);
+        renderDrinks(apiDrinks, apiList);         // та сама функція рендеру з ПЗ7
+        apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
+    } catch (error) {
+        apiStatus.textContent = '';
+        if (error instanceof TypeError) {
+            showApiError('Немає з’єднання з сервером рецептів. Перевірте інтернет і натисніть «Оновити».');
+        } else {
+            showApiError('Сервіс рецептів тимчасово недоступний. Спробуйте пізніше.');
+        }
+        console.error('Помилка запиту до API:', error);
+    } finally {
+        setLoading(false);
+    }
+}
+
+searchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    if (query === '') return;
+    loadCocktails(query);
+    document.querySelector('#cocktail-search').scrollIntoView({ behavior: 'smooth' });
+});
+
+apiRefresh.addEventListener('click', () => loadCocktails());
+
+apiList.addEventListener('click', event => {
+    const link = event.target.closest('.details-link');
+    if (!link) return;
+    const drink = apiDrinks.find(d => String(d.id) === link.dataset.id);
+    if (drink) showDetails(drink);
+});
+
 renderDrinks(drinks);
+loadCocktails(DEFAULT_QUERY);
 console.log(`Відрендерено карток: ${listContainer.children.length}`);

@@ -23,10 +23,10 @@
       <a href="#recipes" data-filter="non-alco">Безалкогольні коктейлі</a>
     </nav>
 
-    <form action="#" method="get" role="search" class="search-form">
+    <form action="#" method="get" role="search" class="search-form" id="search-form">
     <div class="search-form__row">
-      <label for="search-drink">Пошук за назвою:</label>
-      <input type="search" id="search-drink" name="query" placeholder="Введіть назву">
+      <label for="search-drink">Пошук коктейлів:</label>
+      <input type="search" id="search-drink" name="query" placeholder="Наприклад, margarita" required>
       <button type="submit">Знайти</button>
     </div>
     </form>
@@ -116,6 +116,17 @@
         <a href="#recipe-details" class="details-link" data-id="1">Детальніше</a>
       </article>
     </div>
+  </section>
+
+  <section id="cocktail-search">
+    <h2>Коктейлі зі світу</h2>
+    <p class="section-note">Дані завантажуються з відкритого API <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener">TheCocktailDB</a>. Скористайтеся пошуком у шапці сайту (назви англійською: mojito, margarita, coffee…).</p>
+    <div class="api-toolbar">
+      <p id="api-status" class="api-status" role="status" aria-live="polite"></p>
+      <button type="button" id="api-refresh" class="btn-secondary">Оновити</button>
+    </div>
+    <p id="api-error" class="api-error" role="alert" hidden></p>
+    <div class="cards" id="api-list"></div>
   </section>
 
   </main>
