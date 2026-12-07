@@ -8,7 +8,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js" defer></script>
     <script src="js/data.js" defer></script>
+    <script src="js/components.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -37,24 +39,7 @@
 
   <main>
 
-  <section id="filters">
-    <h2>Фільтр</h2>
-    <form action="#" method="get" class="filter-form" id="filter-form">
-      <label for="filter-type">Тип напою:</label>
-      <select id="filter-type" name="type">
-        <option value="all">Всі</option>
-        <option value="hot">Гарячі</option>
-        <option value="cold">Холодні</option>
-        <option value="alco">Коктейлі (алкогольні)</option>
-        <option value="non-alco">Безалкогольні коктейлі</option>
-      </select>
-      <div class="checkbox-field">
-        <input type="checkbox" id="only-non-alco" name="onlyNonAlco">
-        <label for="only-non-alco">Лише безалкогольні</label>
-      </div>
-      <button type="submit">Застосувати</button>
-    </form>
-  </section>
+  <div id="catalog-app"></div>
 
   <section id="add-recipe">
     <h2>Додати свій рецепт</h2>
@@ -97,26 +82,7 @@
       </div>
     </form>
   </section>
-
-  <section id="recipes">
-    <h2>Рецепти напоїв</h2>
-
-    <p id="drinks-count" class="drinks-count">Безалкогольних рецептів: —</p>
-
-    <div class="cards" id="drinks-list">
-      <article class="card card--example" data-type="hot">
-        <img src="assets/img/coffee.jpeg" alt="Чашка свіжозвареної чорної кави">
-        <p class="card__badge"><span class="badge badge--hot">Гарячий напій</span></p>
-        <h3>Кава</h3>
-        <p class="card__meta">
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> <span class="visually-hidden">Час приготування:</span> 5 хв</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📶</span> <span class="visually-hidden">Складність:</span> Легко</span>
-        </p>
-        <p>Класична ароматна кава середнього обсмаження для бадьорого початку дня.</p>
-        <a href="#recipe-details" class="details-link" data-id="1">Детальніше</a>
-      </article>
-    </div>
-  </section>
+  
 
   <section id="cocktail-search">
     <h2>Коктейлі зі світу</h2>

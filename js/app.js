@@ -1,15 +1,9 @@
 console.log('app.js підключено');
 
-const drinks = [...initialDrinks];
-
 const isQuick = time => time <= 5;
 
-
-const listContainer = document.querySelector('#drinks-list');
-const drinksCount = document.querySelector('#drinks-count');
 const detailsContent = document.querySelector('#details-content');
 
-document.querySelector('.card--example')?.remove();
 
 function createEl(tag, className, text) {
     const el = document.createElement(tag);
@@ -57,20 +51,13 @@ function createDrinkCard(drink) {
     return card;
 }
 
-function renderDrinks(list, container = listContainer) {
+function renderDrinks(list, container) {
     container.innerHTML = '';
-    if (list.length === 0) {
-        container.append(createEl('p', 'empty-message', 'За обраним фільтром рецептів не знайдено.'));
-    }
+
     for (const drink of list) {
         container.append(createDrinkCard(drink));
     }
-    if (container === listContainer) updateCount(list);
-}
 
-function updateCount(list) {
-    const nonAlcoholic = list.filter(drink => !drink.alcohol).length;
-    drinksCount.textContent = `Показано рецептів: ${list.length}. Безалкогольних: ${nonAlcoholic}`;
 }
 
 function showDetails(drink) {
@@ -92,48 +79,13 @@ function showDetails(drink) {
         </article>`;
 }
 
-
-const filterForm = document.querySelector('#filter-form');
-const filterType = document.querySelector('#filter-type');
-const onlyNonAlco = document.querySelector('#only-non-alco');
-
-function getFilteredDrinks() {
-    const type = filterType.value;
-    return drinks.filter(drink => {
-        if (onlyNonAlco.checked && drink.alcohol) return false;
-        return type === 'all' || drink.type === type;
-    });
-}
-
-function applyFilters() {
-    renderDrinks(getFilteredDrinks());
-}
-
-onlyNonAlco.addEventListener('change', () => {
-    console.log('Чекбокс «лише безалкогольні»:', onlyNonAlco.checked);
-    applyFilters();
-});
-
-filterType.addEventListener('change', applyFilters);
-
-filterForm.addEventListener('submit', event => {
-    event.preventDefault();
-    applyFilters();
-});
+const catalog = createCatalogApp([...initialDrinks], showDetails).mount('#catalog-app');
+console.log('Vue-застосунок каталогу змонтовано');
 
 document.querySelector('.main-nav').addEventListener('click', event => {
     const link = event.target.closest('a[data-filter]');
     if (!link) return;
-    filterType.value = link.dataset.filter;
-    onlyNonAlco.checked = false;
-    applyFilters();
-});
-
-listContainer.addEventListener('click', event => {
-    const link = event.target.closest('.details-link');
-    if (!link) return;
-    const drink = drinks.find(d => d.id === Number(link.dataset.id));
-    if (drink) showDetails(drink);
+    catalog.setTypeFilter(link.dataset.filter);
 });
 
 
@@ -160,7 +112,7 @@ function validateTime() {
     } else if (!Number.isInteger(Number(value))) {
         showFieldError(timeInput, 'Вкажіть ціле число хвилин');
     } else {
-        showFieldError(timeInput, '');    
+        showFieldError(timeInput, '');   
     }
 }
 
@@ -179,7 +131,7 @@ timeInput.addEventListener('input', validateTime);
 nameInput.addEventListener('input', validateName);
 
 addForm.addEventListener('submit', event => {
-    event.preventDefault();                
+    event.preventDefault();               
 
     validateName();
     validateTime();
@@ -206,10 +158,10 @@ addForm.addEventListener('submit', event => {
         instructions: instructionsInput.value.trim(),
     };
 
-    drinks.push(newDrink);
+    catalog.addDrink(newDrink);       
     console.log('Додано рецепт:', newDrink);
 
-    applyFilters();
+
     addForm.reset();
     formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
 });
@@ -224,7 +176,7 @@ const apiStatus = document.querySelector('#api-status');
 const apiError = document.querySelector('#api-error');
 const apiRefresh = document.querySelector('#api-refresh');
 
-let apiDrinks = [];          
+let apiDrinks = [];              
 let lastQuery = DEFAULT_QUERY;
 
 const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
@@ -246,7 +198,7 @@ function mapApiDrink(apiDrink) {
         name: apiDrink.strDrink,
         type: alcohol ? 'alco' : 'non-alco',
         alcohol,
-        timeMinutes: null,                 
+        timeMinutes: null,                    
         difficulty: apiDrink.strCategory || 'Коктейль',
         image: apiDrink.strDrinkThumb || PLACEHOLDER_IMAGE,
         alt: `Коктейль ${apiDrink.strDrink}`,
@@ -324,6 +276,6 @@ apiList.addEventListener('click', event => {
     if (drink) showDetails(drink);
 });
 
-renderDrinks(drinks);
+
 loadCocktails(DEFAULT_QUERY);
-console.log(`Відрендерено карток: ${listContainer.children.length}`);
+
