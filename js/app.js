@@ -4,7 +4,6 @@ const isQuick = time => time <= 5;
 
 const detailsContent = document.querySelector('#details-content');
 
-
 function createEl(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -20,7 +19,7 @@ function createMetaItem(icon, hiddenLabel, value) {
     return item;
 }
 
-function createDrinkCard(drink) {
+function createDrinkCard(drink, actions = []) {
     const card = createEl('article', 'card');
     if (drink.timeMinutes) card.dataset.time = drink.timeMinutes;
     card.dataset.type = drink.type;
@@ -46,18 +45,31 @@ function createDrinkCard(drink) {
     link.href = '#recipe-details';
     link.dataset.id = drink.id;
 
+    const footer = createEl('div', 'card__actions');
+    footer.append(link);
+    if (actions.includes('save')) {
+        const saveBtn = createEl('button', 'btn-secondary save-btn', '♡ Зберегти рецепт');
+        saveBtn.type = 'button';
+        saveBtn.dataset.id = drink.id;
+        footer.append(saveBtn);
+    }
+    if (actions.includes('delete')) {
+        const deleteBtn = createEl('button', 'btn-danger delete-btn', 'Видалити');
+        deleteBtn.type = 'button';
+        deleteBtn.dataset.id = drink.id;
+        footer.append(deleteBtn);
+    }
+
     card.append(img, badgeWrap, createEl('h3', '', drink.name), meta,
-        createEl('p', 'card__desc', drink.description), link);
+        createEl('p', 'card__desc', drink.description), footer);
     return card;
 }
 
-function renderDrinks(list, container) {
+function renderDrinks(list, container, actions = []) {
     container.innerHTML = '';
-
     for (const drink of list) {
-        container.append(createDrinkCard(drink));
+        container.append(createDrinkCard(drink, actions));
     }
-
 }
 
 function showDetails(drink) {
@@ -79,7 +91,10 @@ function showDetails(drink) {
         </article>`;
 }
 
-const catalog = createCatalogApp([...initialDrinks], showDetails).mount('#catalog-app');
+const customDrinks = loadFromLocalStorage();
+console.log(`localStorage: відновлено власних рецептів — ${customDrinks.length}`);
+
+const catalog = createCatalogApp([...initialDrinks, ...customDrinks], showDetails).mount('#catalog-app');
 console.log('Vue-застосунок каталогу змонтовано');
 
 document.querySelector('.main-nav').addEventListener('click', event => {
@@ -131,7 +146,7 @@ timeInput.addEventListener('input', validateTime);
 nameInput.addEventListener('input', validateName);
 
 addForm.addEventListener('submit', event => {
-    event.preventDefault();               
+    event.preventDefault();                 
 
     validateName();
     validateTime();
@@ -158,9 +173,10 @@ addForm.addEventListener('submit', event => {
         instructions: instructionsInput.value.trim(),
     };
 
-    catalog.addDrink(newDrink);       
+    catalog.addDrink(newDrink);             
+    customDrinks.push(newDrink);
+    saveToLocalStorage(customDrinks);     
     console.log('Додано рецепт:', newDrink);
-
 
     addForm.reset();
     formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
@@ -176,7 +192,7 @@ const apiStatus = document.querySelector('#api-status');
 const apiError = document.querySelector('#api-error');
 const apiRefresh = document.querySelector('#api-refresh');
 
-let apiDrinks = [];              
+let apiDrinks = [];             
 let lastQuery = DEFAULT_QUERY;
 
 const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
@@ -198,7 +214,7 @@ function mapApiDrink(apiDrink) {
         name: apiDrink.strDrink,
         type: alcohol ? 'alco' : 'non-alco',
         alcohol,
-        timeMinutes: null,                    
+        timeMinutes: null,                     
         difficulty: apiDrink.strCategory || 'Коктейль',
         image: apiDrink.strDrinkThumb || PLACEHOLDER_IMAGE,
         alt: `Коктейль ${apiDrink.strDrink}`,
@@ -244,7 +260,7 @@ async function loadCocktails(query = lastQuery) {
         }
 
         apiDrinks = data.drinks.map(mapApiDrink);
-        renderDrinks(apiDrinks, apiList);         // та сама функція рендеру з ПЗ7
+        renderDrinks(apiDrinks, apiList, ['save']);  
         apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
     } catch (error) {
         apiStatus.textContent = '';
@@ -271,11 +287,120 @@ apiRefresh.addEventListener('click', () => loadCocktails());
 
 apiList.addEventListener('click', event => {
     const link = event.target.closest('.details-link');
-    if (!link) return;
-    const drink = apiDrinks.find(d => String(d.id) === link.dataset.id);
-    if (drink) showDetails(drink);
+    const saveBtn = event.target.closest('.save-btn');
+    if (link) {
+        const drink = apiDrinks.find(d => String(d.id) === link.dataset.id);
+        if (drink) showDetails(drink);
+    }
+    if (saveBtn) {
+        const drink = apiDrinks.find(d => String(d.id) === saveBtn.dataset.id);
+        if (drink) saveCocktail(drink, saveBtn);
+    }
 });
 
 
-loadCocktails(DEFAULT_QUERY);
+const savedList = document.querySelector('#saved-list');
+const savedStatus = document.querySelector('#saved-status');
+const savedError = document.querySelector('#saved-error');
+let savedDrinks = [];
 
+function toSavedRecord(drink) {
+    return {
+        id: drink.apiId,           
+        name: drink.name,
+        ingredients: drink.ingredients,
+        instructions: drink.instructions,
+        image: drink.image,
+        category: drink.difficulty,
+        alcohol: drink.alcohol,
+        savedAt: new Date().toISOString(),
+    };
+}
+
+function fromSavedRecord(record) {
+    return {
+        id: `saved-${record.id}`,
+        apiId: record.id,
+        name: record.name,
+        type: record.alcohol ? 'alco' : 'non-alco',
+        alcohol: record.alcohol,
+        timeMinutes: null,
+        difficulty: record.category || 'Коктейль',
+        image: record.image || PLACEHOLDER_IMAGE,
+        alt: `Коктейль ${record.name}`,
+        description: shorten(record.instructions || '', 110),
+        ingredients: record.ingredients || [],
+        steps: [],
+        instructions: record.instructions || '',
+    };
+}
+
+function showSavedError(message) {
+    savedError.textContent = message;
+    savedError.hidden = message === '';
+}
+
+async function renderSaved() {
+    try {
+        const records = await getAllItems();
+        savedDrinks = records.map(fromSavedRecord);
+        renderDrinks(savedDrinks, savedList, ['delete']);
+        savedStatus.textContent = records.length
+            ? `Збережено рецептів: ${records.length}`
+            : 'Поки що немає збережених рецептів. Натисніть «♡ Зберегти рецепт» на картці коктейлю.';
+        showSavedError('');
+    } catch (error) {
+        console.error('IndexedDB недоступна:', error);
+        showSavedError('Збереження рецептів недоступне в цьому браузері (можливо, увімкнено приватний режим).');
+    }
+}
+
+async function saveCocktail(drink, button) {
+    try {
+        const exists = await getItem(drink.apiId);
+        if (exists) {
+            await updateItem(toSavedRecord(drink));
+            button.textContent = '✔ Оновлено';
+        } else {
+            await addItem(toSavedRecord(drink));
+            button.textContent = '✔ Збережено';
+        }
+        await renderSaved();
+    } catch (error) {
+        console.error('Не вдалося зберегти рецепт:', error);
+        showSavedError('Не вдалося зберегти рецепт. Спробуйте ще раз.');
+    }
+}
+
+savedList.addEventListener('click', async event => {
+    const link = event.target.closest('.details-link');
+    const deleteBtn = event.target.closest('.delete-btn');
+    if (link) {
+        const drink = savedDrinks.find(d => d.id === link.dataset.id);
+        if (drink) showDetails(drink);
+    }
+    if (deleteBtn) {
+        const drink = savedDrinks.find(d => d.id === deleteBtn.dataset.id);
+        if (!drink) return;
+        try {
+            await deleteItem(drink.apiId);
+            await renderSaved();
+        } catch (error) {
+            console.error('Не вдалося видалити рецепт:', error);
+            showSavedError('Не вдалося видалити рецепт.');
+        }
+    }
+});
+
+async function initSaved() {
+    try {
+        await openDB();
+        await migrateFromLocalStorage();
+    } catch (error) {
+        console.error('Помилка відкриття IndexedDB:', error);
+    }
+    await renderSaved();
+}
+
+loadCocktails(DEFAULT_QUERY);
+initSaved();

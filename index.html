@@ -11,6 +11,7 @@
     <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js" defer></script>
     <script src="js/data.js" defer></script>
     <script src="js/components.js" defer></script>
+    <script src="js/storage.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -82,7 +83,6 @@
       </div>
     </form>
   </section>
-  
 
   <section id="cocktail-search">
     <h2>Коктейлі зі світу</h2>
@@ -93,6 +93,14 @@
     </div>
     <p id="api-error" class="api-error" role="alert" hidden></p>
     <div class="cards" id="api-list"></div>
+  </section>
+
+  <section id="saved">
+    <h2>Збережені рецепти</h2>
+    <p class="section-note">Коктейлі, які ви зберегли кнопкою «Зберегти рецепт», зберігаються в IndexedDB вашого браузера й доступні навіть без інтернету.</p>
+    <p id="saved-status" class="api-status" role="status" aria-live="polite"></p>
+    <p id="saved-error" class="api-error" role="alert" hidden></p>
+    <div class="cards" id="saved-list"></div>
   </section>
 
   </main>
