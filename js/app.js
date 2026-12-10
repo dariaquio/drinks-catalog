@@ -85,10 +85,13 @@ function showDetails(drink) {
 
     detailsContent.innerHTML = `
         <article class="details-card">
+            ${createGlassMarkup()}
             <h3>${drink.name}</h3>
             <p class="card__meta">${drink.timeMinutes ? `⏱ ${drink.timeMinutes} хв · ` : ''}${TYPE_LABELS[drink.type]}</p>
             ${ingredients}${steps}${instructions}
         </article>`;
+
+    startPour(detailsContent, drink);
 }
 
 const customDrinks = loadFromLocalStorage();
@@ -146,7 +149,7 @@ timeInput.addEventListener('input', validateTime);
 nameInput.addEventListener('input', validateName);
 
 addForm.addEventListener('submit', event => {
-    event.preventDefault();                 
+    event.preventDefault();                  
 
     validateName();
     validateTime();
@@ -173,9 +176,9 @@ addForm.addEventListener('submit', event => {
         instructions: instructionsInput.value.trim(),
     };
 
-    catalog.addDrink(newDrink);             
+    catalog.addDrink(newDrink);            
     customDrinks.push(newDrink);
-    saveToLocalStorage(customDrinks);     
+    saveToLocalStorage(customDrinks);      
     console.log('Додано рецепт:', newDrink);
 
     addForm.reset();
@@ -192,7 +195,7 @@ const apiStatus = document.querySelector('#api-status');
 const apiError = document.querySelector('#api-error');
 const apiRefresh = document.querySelector('#api-refresh');
 
-let apiDrinks = [];             
+let apiDrinks = [];              
 let lastQuery = DEFAULT_QUERY;
 
 const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
@@ -214,7 +217,7 @@ function mapApiDrink(apiDrink) {
         name: apiDrink.strDrink,
         type: alcohol ? 'alco' : 'non-alco',
         alcohol,
-        timeMinutes: null,                     
+        timeMinutes: null,                   
         difficulty: apiDrink.strCategory || 'Коктейль',
         image: apiDrink.strDrinkThumb || PLACEHOLDER_IMAGE,
         alt: `Коктейль ${apiDrink.strDrink}`,
@@ -260,7 +263,7 @@ async function loadCocktails(query = lastQuery) {
         }
 
         apiDrinks = data.drinks.map(mapApiDrink);
-        renderDrinks(apiDrinks, apiList, ['save']);  
+        renderDrinks(apiDrinks, apiList, ['save']); 
         apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
     } catch (error) {
         apiStatus.textContent = '';
@@ -306,7 +309,7 @@ let savedDrinks = [];
 
 function toSavedRecord(drink) {
     return {
-        id: drink.apiId,           
+        id: drink.apiId,                 
         name: drink.name,
         ingredients: drink.ingredients,
         instructions: drink.instructions,

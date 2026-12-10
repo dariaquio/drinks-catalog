@@ -3,13 +3,13 @@
   --color-primary-dark: #5c1428;
   --color-accent: #b4470f;
   --color-accent-hover: #8e3a0b;
-  --color-accent-light: #f2a65a;   
-  --color-bg: #fff8f0;             
+  --color-accent-light: #f2a65a;  
+  --color-bg: #fff8f0;            
   --color-surface: #ffffff;
   --color-surface-warm: #fdf0e4;
   --color-border: #ecd9c6;
-  --color-text: #2b1a14;        
-  --color-text-muted: #6b4a3e;    
+  --color-text: #2b1a14;           
+  --color-text-muted: #6b4a3e;   
   --badge-hot: #a0360f;
   --badge-cold: #1d5f7a;
   --badge-alco: #6a1b52;
@@ -17,9 +17,9 @@
 
   --fs-small: 0.875rem; 
   --fs-base: 1rem;      
-  --fs-h3: 1.25rem;    
-  --fs-h2: 1.75rem;     
-  --fs-h1: 2.25rem;     
+  --fs-h3: 1.25rem;     
+  --fs-h2: 1.75rem;    
+  --fs-h1: 2.25rem;      
 
   --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "Nunito", Verdana, Arial, sans-serif;
@@ -80,7 +80,7 @@ button,
   font-weight: 700;
   padding: 8px 16px;
   background-color: var(--color-accent);
-  color: #ffffff;               
+  color: #ffffff;             
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -128,7 +128,7 @@ textarea {
 .site-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  color: #ffffff;             
+  color: #ffffff;           
 }
 
 .main-nav {
@@ -138,7 +138,7 @@ textarea {
 }
 
 .main-nav a {
-  color: #ffe8cc;          
+  color: #ffe8cc;              
   text-decoration: none;
   font-weight: 700;
 }
@@ -323,7 +323,7 @@ aside#recipe-details h3 {
 aside#recipe-details h4 {
   font-size: var(--fs-base);
   margin: 12px 0 4px;
-  color: var(--color-accent);  
+  color: var(--color-accent);   
 }
 
 aside#recipe-details ol,
@@ -336,7 +336,7 @@ aside#recipe-details ul {
 footer {
   text-align: center;
   background-color: var(--color-text);
-  color: #e9d7c6;             
+  color: #e9d7c6;              
   padding: 20px var(--space) 28px;
   font-size: var(--fs-small);
 }
@@ -455,7 +455,7 @@ footer p {
   min-height: 1.2em;
   margin: 0;
   font-size: var(--fs-small);
-  color: #a4161a;            
+  color: #a4161a;             
 }
 
 .is-invalid {
@@ -585,4 +585,111 @@ button:disabled {
 
 .btn-danger:hover {
   background-color: #7f1114;
+}
+
+
+.pour {
+  --liquid-color: #d2384b;
+  --fill: 0.8;
+  --pour-duration: 1.5s;
+  position: relative;
+  width: 96px;
+  height: 150px;
+  margin: 4px auto 12px;
+  pointer-events: none;        
+}
+
+.pour__glass {
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  width: 80px;
+  height: 120px;
+  background-color: rgba(255, 255, 255, 0.7);
+  border: 4px solid var(--color-primary);
+  border-top: none;
+  border-radius: 4px 4px 22px 22px;
+  overflow: hidden;
+}
+
+.pour__liquid {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--liquid-color), color-mix(in srgb, var(--liquid-color) 70%, white));
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform var(--pour-duration) cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.pour.is-pouring .pour__liquid {
+  transform: scaleY(var(--fill));
+}
+
+.pour__stream {
+  position: absolute;
+  top: 0;
+  left: 44px;
+  width: 8px;
+  height: 140px;
+  border-radius: 4px;
+  background-color: var(--liquid-color);
+  transform-origin: top;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+.pour.is-pouring .pour__stream {
+  animation: stream var(--pour-duration) ease-in-out forwards;
+}
+
+@keyframes stream {
+  0%   { transform: scaleY(0); opacity: 1; }
+  15%  { transform: scaleY(1); opacity: 1; }
+  85%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0.2) translateY(400%); opacity: 0; }
+}
+
+.pour__bubble {
+  position: absolute;
+  bottom: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+}
+
+.pour__bubble:nth-of-type(1) { left: 22px; }
+.pour__bubble:nth-of-type(2) { left: 40px; animation-delay: 0.3s; }
+.pour__bubble:nth-of-type(3) { left: 56px; animation-delay: 0.6s; }
+
+.pour.is-pouring .pour__bubble {
+  animation-name: bubble;
+  animation-duration: 1.2s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in;
+}
+
+.pour.is-full .pour__bubble {
+  animation-play-state: paused;
+  visibility: hidden;
+}
+
+@keyframes bubble {
+  0%   { transform: translateY(0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(-80px); opacity: 0; }
+}
+
+.pour__replay {
+  display: block;
+  margin: 0 auto 12px;
+  font-size: var(--fs-small);
+  padding: 6px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pour__liquid { transition: none; }
+  .pour__stream,
+  .pour__bubble { display: none; }
 }
