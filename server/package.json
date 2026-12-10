@@ -1,0 +1,12 @@
+{
+  "name": "drinks-catalog-server",
+  "version": "1.0.0",
+  "description": "Простий локальний сервер для «Каталогу рецептів напоїв» (ПЗ14): статика + JSON API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "Костюк Дарʼя",
+  "license": "ISC"
+}

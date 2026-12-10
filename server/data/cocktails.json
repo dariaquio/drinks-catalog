@@ -1,0 +1,108 @@
+[
+  {
+    "idDrink": "11000",
+    "strDrink": "Mojito",
+    "strCategory": "Cocktail",
+    "strAlcoholic": "Alcoholic",
+    "strInstructions": "Покладіть у високу склянку часточки лайма та листя м'яти, злегка розімніть мадлером.\nДодайте тростинний цукор і заповніть склянку подрібненим льодом.\nВлийте ром, долийте содовою та акуратно перемішайте.",
+    "strDrinkThumb": "assets/img/mojito.jpeg",
+    "strIngredient1": "Білий ром", "strMeasure1": "50 мл",
+    "strIngredient2": "Лайм", "strMeasure2": "1/2 шт.",
+    "strIngredient3": "М'ята", "strMeasure3": "6–8 листочків",
+    "strIngredient4": "Тростинний цукор", "strMeasure4": "2 ч. л.",
+    "strIngredient5": "Содова", "strMeasure5": "100 мл"
+  },
+  {
+    "idDrink": "11007",
+    "strDrink": "Margarita",
+    "strCategory": "Ordinary Drink",
+    "strAlcoholic": "Alcoholic",
+    "strInstructions": "Змочіть край келиха соком лайма й обмакніть у сіль.\nЗбийте текілу, лікер і сік лайма з льодом у шейкері.\nПроцідіть у підготовлений келих.",
+    "strDrinkThumb": "assets/img/placeholder.svg",
+    "strIngredient1": "Текіла", "strMeasure1": "45 мл",
+    "strIngredient2": "Апельсиновий лікер", "strMeasure2": "15 мл",
+    "strIngredient3": "Сік лайма", "strMeasure3": "30 мл",
+    "strIngredient4": "Сіль", "strMeasure4": "для краю келиха"
+  },
+  {
+    "idDrink": "178325",
+    "strDrink": "Aperol Spritz",
+    "strCategory": "Cocktail",
+    "strAlcoholic": "Alcoholic",
+    "strInstructions": "Наповніть великий винний келих льодом.\nНалийте просекко, потім Апероль і сплеск содової.\nПрикрасьте скибкою апельсина.",
+    "strDrinkThumb": "assets/img/aperol.jpeg",
+    "strIngredient1": "Просекко", "strMeasure1": "90 мл",
+    "strIngredient2": "Апероль", "strMeasure2": "60 мл",
+    "strIngredient3": "Содова", "strMeasure3": "30 мл",
+    "strIngredient4": "Апельсин", "strMeasure4": "1 скибка"
+  },
+  {
+    "idDrink": "17207",
+    "strDrink": "Virgin Pina Colada",
+    "strCategory": "Cocktail",
+    "strAlcoholic": "Non alcoholic",
+    "strInstructions": "Влийте в блендер ананасовий сік і кокосове молоко.\nДодайте сироп і склянку льоду, збивайте 20–30 секунд.\nПерелийте у високий келих і прикрасьте ананасом.",
+    "strDrinkThumb": "assets/img/pina-colada.jpeg",
+    "strIngredient1": "Ананасовий сік", "strMeasure1": "120 мл",
+    "strIngredient2": "Кокосове молоко", "strMeasure2": "60 мл",
+    "strIngredient3": "Цукровий сироп", "strMeasure3": "10 мл",
+    "strIngredient4": "Лід", "strMeasure4": "1 склянка"
+  },
+  {
+    "idDrink": "90001",
+    "strDrink": "Virgin Mojito",
+    "strCategory": "Cocktail",
+    "strAlcoholic": "Non alcoholic",
+    "strInstructions": "Розімніть лайм із цукром і м'ятою.\nНаповніть склянку подрібненим льодом.\nЗалийте содовою та перемішайте знизу вгору.",
+    "strDrinkThumb": "assets/img/mojito-virgin.jpeg",
+    "strIngredient1": "Лайм", "strMeasure1": "1/2 шт.",
+    "strIngredient2": "М'ята", "strMeasure2": "8–10 листочків",
+    "strIngredient3": "Цукровий сироп", "strMeasure3": "2 ч. л.",
+    "strIngredient4": "Содова", "strMeasure4": "150 мл"
+  },
+  {
+    "idDrink": "90002",
+    "strDrink": "Berry Mors",
+    "strCategory": "Homemade Drink",
+    "strAlcoholic": "Non alcoholic",
+    "strInstructions": "Розімніть ягоди й відіжміть сік.\nМакуху проваріть із водою та цукром 5 хвилин.\nПроцідіть, охолодіть і змішайте з соком.",
+    "strDrinkThumb": "assets/img/mors.jpeg",
+    "strIngredient1": "Ягідне асорті", "strMeasure1": "300 г",
+    "strIngredient2": "Вода", "strMeasure2": "1 л",
+    "strIngredient3": "Цукор", "strMeasure3": "3 ст. л."
+  },
+  {
+    "idDrink": "90003",
+    "strDrink": "Orange Fresh",
+    "strCategory": "Juice",
+    "strAlcoholic": "Non alcoholic",
+    "strInstructions": "Вимийте апельсини й розріжте навпіл.\nВичавіть сік на прес для цитрусових.\nПодавайте одразу, з льодом за бажанням.",
+    "strDrinkThumb": "assets/img/fresh.jpeg",
+    "strIngredient1": "Апельсини", "strMeasure1": "3 шт.",
+    "strIngredient2": "Лід", "strMeasure2": "за бажанням"
+  },
+  {
+    "idDrink": "90004",
+    "strDrink": "Lemon Iced Tea",
+    "strCategory": "Tea",
+    "strAlcoholic": "Non alcoholic",
+    "strInstructions": "Заваріть міцний чорний чай і охолодіть.\nДодайте сік лимона й мед.\nПодавайте з льодом і скибкою лимона.",
+    "strDrinkThumb": "assets/img/tea.jpeg",
+    "strIngredient1": "Чорний чай", "strMeasure1": "2 ч. л.",
+    "strIngredient2": "Вода", "strMeasure2": "500 мл",
+    "strIngredient3": "Лимон", "strMeasure3": "1/2 шт.",
+    "strIngredient4": "Мед", "strMeasure4": "1 ст. л."
+  },
+  {
+    "idDrink": "17197",
+    "strDrink": "Irish Coffee",
+    "strCategory": "Coffee / Tea",
+    "strAlcoholic": "Alcoholic",
+    "strInstructions": "Прогрійте келих гарячою водою.\nНалийте гарячу каву, додайте цукор і віскі.\nЗверху обережно викладіть збиті вершки.",
+    "strDrinkThumb": "assets/img/coffee.jpeg",
+    "strIngredient1": "Кава", "strMeasure1": "120 мл",
+    "strIngredient2": "Ірландський віскі", "strMeasure2": "40 мл",
+    "strIngredient3": "Цукор", "strMeasure3": "1 ч. л.",
+    "strIngredient4": "Вершки", "strMeasure4": "30 мл"
+  }
+]

@@ -98,9 +98,11 @@ function showDetails(drink, container = document.querySelector('#details-content
     startPour(container, drink);
 }
 
-const API_SEARCH_URL = 'https://www.thecocktaildb.com/api/json/v1/1/search.php';
-const API_LOOKUP_URL = 'https://www.thecocktaildb.com/api/json/v1/1/lookup.php';
-const DEFAULT_QUERY = 'margarita';
+
+const API_URL = '/api/cocktails';
+const searchUrl = query => `${API_URL}?search=${encodeURIComponent(query)}`;
+const lookupUrl = id => `${API_URL}/${encodeURIComponent(id)}`;
+const DEFAULT_QUERY = '';         
 
 function mapApiDrink(apiDrink) {
     const ingredients = [];
@@ -222,7 +224,7 @@ async function renderCocktailView(container, params) {
     let drink = null;
     let fromOffline = false;
     try {
-        const data = await fetchJson(`${API_LOOKUP_URL}?i=${encodeURIComponent(params.id)}`);
+        const data = await fetchJson(lookupUrl(params.id));
         if (Array.isArray(data.drinks) && data.drinks.length > 0) {
             drink = mapApiDrink(data.drinks[0]);
         }
@@ -270,7 +272,7 @@ async function renderCocktailView(container, params) {
     const right = createEl('div', 'detail-page__info');
     page.append(left, right);
     container.append(page);
-    showDetails(drink, right);        
+    showDetails(drink, right);     
 }
 
 async function renderSavedView(container) {
@@ -437,7 +439,7 @@ function initApiSearch(root, initialQuery) {
         setLoading(true);
         showApiError('');
         try {
-            const data = await fetchJson(`${API_SEARCH_URL}?s=${encodeURIComponent(query)}`);
+            const data = await fetchJson(searchUrl(query));
             console.log('Відповідь API:', data);
 
             if (!Array.isArray(data.drinks)) {
@@ -450,7 +452,9 @@ function initApiSearch(root, initialQuery) {
 
             apiDrinks = data.drinks.map(mapApiDrink);
             renderDrinks(apiDrinks, apiList, ['save']);
-            apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
+            apiStatus.textContent = query
+                ? `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`
+                : `Усі рецепти з сервера: ${apiDrinks.length}`;
         } catch (error) {
             apiStatus.textContent = '';
             showApiError(describeFetchError(error));
@@ -491,7 +495,7 @@ async function start() {
     } catch (error) {
         console.error('Помилка відкриття IndexedDB:', error);
     }
-    router();                    
+    router();                
 }
 
 start();

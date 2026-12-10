@@ -6,3 +6,7 @@ Thumbs.db
 Desktop.ini
 
 *.log
+
+# Node.js (ПЗ14)
+node_modules/
+npm-debug.log*
