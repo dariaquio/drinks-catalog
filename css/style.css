@@ -4,22 +4,22 @@
   --color-accent: #b4470f;
   --color-accent-hover: #8e3a0b;
   --color-accent-light: #f2a65a;  
-  --color-bg: #fff8f0;            
+  --color-bg: #fff8f0;          
   --color-surface: #ffffff;
   --color-surface-warm: #fdf0e4;
   --color-border: #ecd9c6;
-  --color-text: #2b1a14;           
-  --color-text-muted: #6b4a3e;   
+  --color-text: #2b1a14;        
+  --color-text-muted: #6b4a3e;    
   --badge-hot: #a0360f;
   --badge-cold: #1d5f7a;
   --badge-alco: #6a1b52;
   --badge-non-alco: #2e6b30;
 
-  --fs-small: 0.875rem; 
-  --fs-base: 1rem;      
+  --fs-small: 0.875rem;  
+  --fs-base: 1rem;       
   --fs-h3: 1.25rem;     
-  --fs-h2: 1.75rem;    
-  --fs-h1: 2.25rem;      
+  --fs-h2: 1.75rem;   
+  --fs-h1: 2.25rem;     
 
   --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "Nunito", Verdana, Arial, sans-serif;
@@ -80,7 +80,7 @@ button,
   font-weight: 700;
   padding: 8px 16px;
   background-color: var(--color-accent);
-  color: #ffffff;             
+  color: #ffffff;          
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -128,7 +128,7 @@ textarea {
 .site-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  color: #ffffff;           
+  color: #ffffff;             
 }
 
 .main-nav {
@@ -138,7 +138,7 @@ textarea {
 }
 
 .main-nav a {
-  color: #ffe8cc;              
+  color: #ffe8cc;           
   text-decoration: none;
   font-weight: 700;
 }
@@ -262,7 +262,8 @@ main > section,
   color: var(--color-text);
 }
 
-.card a {
+.card a,
+.card .details-link {
   align-self: flex-start;
   margin: auto 18px 18px;
   padding: 8px 16px;
@@ -273,7 +274,8 @@ main > section,
   font-weight: 700;
 }
 
-.card a:hover {
+.card a:hover,
+.card .details-link:hover {
   background-color: var(--color-accent-hover);
 }
 
@@ -323,7 +325,7 @@ aside#recipe-details h3 {
 aside#recipe-details h4 {
   font-size: var(--fs-base);
   margin: 12px 0 4px;
-  color: var(--color-accent);   
+  color: var(--color-accent);  
 }
 
 aside#recipe-details ol,
@@ -336,7 +338,7 @@ aside#recipe-details ul {
 footer {
   text-align: center;
   background-color: var(--color-text);
-  color: #e9d7c6;              
+  color: #e9d7c6;               /* контраст 11.9:1 */
   padding: 20px var(--space) 28px;
   font-size: var(--fs-small);
 }
@@ -455,7 +457,7 @@ footer p {
   min-height: 1.2em;
   margin: 0;
   font-size: var(--fs-small);
-  color: #a4161a;             
+  color: #a4161a;           
 }
 
 .is-invalid {
@@ -596,7 +598,7 @@ button:disabled {
   width: 96px;
   height: 150px;
   margin: 4px auto 12px;
-  pointer-events: none;        
+  pointer-events: none;       
 }
 
 .pour__glass {
@@ -692,4 +694,97 @@ button:disabled {
   .pour__liquid { transition: none; }
   .pour__stream,
   .pour__bubble { display: none; }
+}
+
+body:not([data-route="home"]) #recipe-details {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  body:not([data-route="home"]) .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+#app:focus {
+  outline: none;
+}
+
+.main-nav a[aria-current="page"] {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.detail-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  max-width: 960px;
+}
+
+.detail-page__media {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.detail-page__media h2 {
+  margin: 0;
+}
+
+.offline-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: var(--color-surface-warm);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.detail-page__image {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px rgba(123, 30, 58, 0.18);
+}
+
+.detail-page .details-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.detail-page h4 {
+  color: var(--color-accent);
+  margin: 14px 0 6px;
+}
+
+.not-found {
+  text-align: center;
+  padding: 48px 16px;
+}
+
+.not-found__code {
+  font-family: var(--font-heading);
+  font-size: 4rem;
+  margin: 0;
+  color: var(--color-accent-light);
+}
+
+@media (min-width: 768px) {
+  .detail-page {
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+  }
 }

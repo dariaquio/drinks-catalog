@@ -31,7 +31,7 @@ const DrinkCard = {
                 </span>
             </p>
             <p class="card__desc">{{ description }}</p>
-            <a href="#recipe-details" class="details-link" @click="$emit('details', id)">Детальніше</a>
+            <button type="button" class="details-link" @click="$emit('details', id)">Детальніше</button>
         </article>`,
 };
 
@@ -110,14 +110,14 @@ const CATALOG_TEMPLATE = `
         </section>
 `;
 
-function createCatalogApp(initialList, onDetails) {
+function createCatalogApp(initialList, onDetails, initialType = 'all') {
     return Vue.createApp({
         components: { DrinkList },
         template: CATALOG_TEMPLATE,
         data() {
             return {
                 drinks: initialList,
-                typeFilter: 'all',
+                typeFilter: initialType,
                 onlyNonAlcoholic: false,
             };
         },

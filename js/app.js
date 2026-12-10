@@ -2,7 +2,7 @@ console.log('app.js підключено');
 
 const isQuick = time => time <= 5;
 
-const detailsContent = document.querySelector('#details-content');
+const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
 
 function createEl(tag, className, text) {
     const el = document.createElement(tag);
@@ -17,6 +17,10 @@ function createMetaItem(icon, hiddenLabel, value) {
     iconEl.setAttribute('aria-hidden', 'true');
     item.append(iconEl, ' ', createEl('span', 'visually-hidden', hiddenLabel), ` ${value}`);
     return item;
+}
+
+function cloneTemplate(id) {
+    return document.querySelector(`#${id}`).content.cloneNode(true);
 }
 
 function createDrinkCard(drink, actions = []) {
@@ -42,8 +46,8 @@ function createDrinkCard(drink, actions = []) {
     meta.append(createMetaItem('📶', 'Складність:', drink.difficulty));
 
     const link = createEl('a', 'details-link', 'Детальніше');
-    link.href = '#recipe-details';
-    link.dataset.id = drink.id;
+    link.href = `#/cocktails/${encodeURIComponent(drink.apiId)}`;
+    link.setAttribute('data-link', '');
 
     const footer = createEl('div', 'card__actions');
     footer.append(link);
@@ -72,7 +76,7 @@ function renderDrinks(list, container, actions = []) {
     }
 }
 
-function showDetails(drink) {
+function showDetails(drink, container = document.querySelector('#details-content')) {
     const ingredients = drink.ingredients.length
         ? `<h4>Інгредієнти</h4><ul>${drink.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>`
         : '';
@@ -83,7 +87,7 @@ function showDetails(drink) {
         ? `<h4>Спосіб приготування</h4><p>${drink.instructions.replace(/\n/g, '<br>')}</p>`
         : '';
 
-    detailsContent.innerHTML = `
+    container.innerHTML = `
         <article class="details-card">
             ${createGlassMarkup()}
             <h3>${drink.name}</h3>
@@ -91,114 +95,12 @@ function showDetails(drink) {
             ${ingredients}${steps}${instructions}
         </article>`;
 
-    startPour(detailsContent, drink);
+    startPour(container, drink);
 }
 
-const customDrinks = loadFromLocalStorage();
-console.log(`localStorage: відновлено власних рецептів — ${customDrinks.length}`);
-
-const catalog = createCatalogApp([...initialDrinks, ...customDrinks], showDetails).mount('#catalog-app');
-console.log('Vue-застосунок каталогу змонтовано');
-
-document.querySelector('.main-nav').addEventListener('click', event => {
-    const link = event.target.closest('a[data-filter]');
-    if (!link) return;
-    catalog.setTypeFilter(link.dataset.filter);
-});
-
-
-const addForm = document.querySelector('#add-form');
-const nameInput = document.querySelector('#drink-name');
-const typeSelect = document.querySelector('#drink-type');
-const timeInput = document.querySelector('#drink-time');
-const instructionsInput = document.querySelector('#drink-instructions');
-const alcoholCheckbox = document.querySelector('#drink-alcohol');
-const formMessage = document.querySelector('#add-form-message');
-
-function showFieldError(input, message) {
-    input.setCustomValidity(message);
-    input.classList.toggle('is-invalid', message !== '');
-    document.querySelector(`#${input.id}-error`).textContent = message;
-}
-
-function validateTime() {
-    const value = timeInput.value;
-    if (value === '') {
-        showFieldError(timeInput, 'Вкажіть час приготування');
-    } else if (Number(value) <= 0) {
-        showFieldError(timeInput, 'Час приготування має бути більшим за 0 хвилин');
-    } else if (!Number.isInteger(Number(value))) {
-        showFieldError(timeInput, 'Вкажіть ціле число хвилин');
-    } else {
-        showFieldError(timeInput, '');   
-    }
-}
-
-function validateName() {
-    const name = nameInput.value.trim();
-    if (name === '') {
-        showFieldError(nameInput, 'Введіть назву напою');
-    } else if (name.length < 2) {
-        showFieldError(nameInput, 'Назва має містити щонайменше 2 символи');
-    } else {
-        showFieldError(nameInput, '');
-    }
-}
-
-timeInput.addEventListener('input', validateTime);
-nameInput.addEventListener('input', validateName);
-
-addForm.addEventListener('submit', event => {
-    event.preventDefault();                  
-
-    validateName();
-    validateTime();
-    if (!addForm.checkValidity()) {
-        addForm.reportValidity();
-        formMessage.textContent = '';
-        return;
-    }
-
-    const name = nameInput.value.trim();
-    const newDrink = {
-        id: Date.now(),
-        slug: `custom-${Date.now()}`,
-        name,
-        type: typeSelect.value,
-        alcohol: alcoholCheckbox.checked,
-        timeMinutes: Number(timeInput.value),
-        difficulty: 'Власний рецепт',
-        image: PLACEHOLDER_IMAGE,
-        alt: `Ілюстрація-заглушка для напою «${name}»`,
-        description: 'Рецепт додано через форму.',
-        ingredients: [],
-        steps: [],
-        instructions: instructionsInput.value.trim(),
-    };
-
-    catalog.addDrink(newDrink);            
-    customDrinks.push(newDrink);
-    saveToLocalStorage(customDrinks);      
-    console.log('Додано рецепт:', newDrink);
-
-    addForm.reset();
-    formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
-});
-
-const API_URL = 'https://www.thecocktaildb.com/api/json/v1/1/search.php';
+const API_SEARCH_URL = 'https://www.thecocktaildb.com/api/json/v1/1/search.php';
+const API_LOOKUP_URL = 'https://www.thecocktaildb.com/api/json/v1/1/lookup.php';
 const DEFAULT_QUERY = 'margarita';
-
-const searchForm = document.querySelector('#search-form');
-const searchInput = document.querySelector('#search-drink');
-const apiList = document.querySelector('#api-list');
-const apiStatus = document.querySelector('#api-status');
-const apiError = document.querySelector('#api-error');
-const apiRefresh = document.querySelector('#api-refresh');
-
-let apiDrinks = [];              
-let lastQuery = DEFAULT_QUERY;
-
-const shorten = (text, n) => text.length > n ? text.slice(0, n).trim() + '…' : text;
 
 function mapApiDrink(apiDrink) {
     const ingredients = [];
@@ -217,7 +119,7 @@ function mapApiDrink(apiDrink) {
         name: apiDrink.strDrink,
         type: alcohol ? 'alco' : 'non-alco',
         alcohol,
-        timeMinutes: null,                   
+        timeMinutes: null,
         difficulty: apiDrink.strCategory || 'Коктейль',
         image: apiDrink.strDrinkThumb || PLACEHOLDER_IMAGE,
         alt: `Коктейль ${apiDrink.strDrink}`,
@@ -228,88 +130,25 @@ function mapApiDrink(apiDrink) {
     };
 }
 
-function setLoading(isLoading) {
-    apiStatus.classList.toggle('is-loading', isLoading);
-    apiRefresh.disabled = isLoading;
-    if (isLoading) apiStatus.textContent = 'Завантаження…';
+async function fetchJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+        const error = new Error(`Сервер відповів кодом ${response.status}`);
+        error.status = response.status;
+        throw error;
+    }
+    return response.json();
 }
 
-function showApiError(message) {
-    apiError.textContent = message;
-    apiError.hidden = message === '';
+function describeFetchError(error) {
+    return error instanceof TypeError
+        ? 'Немає з’єднання з сервером рецептів. Перевірте інтернет і натисніть «Оновити».'
+        : 'Сервіс рецептів тимчасово недоступний. Спробуйте пізніше.';
 }
-
-async function loadCocktails(query = lastQuery) {
-    lastQuery = query;
-    setLoading(true);
-    showApiError('');
-    try {
-        const url = `${API_URL}?s=${encodeURIComponent(query)}`;
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error(`Сервер відповів кодом ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('Відповідь TheCocktailDB:', data);
-
-        if (!Array.isArray(data.drinks)) {
-            apiDrinks = [];
-            apiList.innerHTML = '';
-            showApiError(`Рецептів за такою назвою не знайдено («${query}»).`);
-            apiStatus.textContent = 'Знайдено: 0';
-            return;
-        }
-
-        apiDrinks = data.drinks.map(mapApiDrink);
-        renderDrinks(apiDrinks, apiList, ['save']); 
-        apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
-    } catch (error) {
-        apiStatus.textContent = '';
-        if (error instanceof TypeError) {
-            showApiError('Немає з’єднання з сервером рецептів. Перевірте інтернет і натисніть «Оновити».');
-        } else {
-            showApiError('Сервіс рецептів тимчасово недоступний. Спробуйте пізніше.');
-        }
-        console.error('Помилка запиту до API:', error);
-    } finally {
-        setLoading(false);
-    }
-}
-
-searchForm.addEventListener('submit', event => {
-    event.preventDefault();
-    const query = searchInput.value.trim();
-    if (query === '') return;
-    loadCocktails(query);
-    document.querySelector('#cocktail-search').scrollIntoView({ behavior: 'smooth' });
-});
-
-apiRefresh.addEventListener('click', () => loadCocktails());
-
-apiList.addEventListener('click', event => {
-    const link = event.target.closest('.details-link');
-    const saveBtn = event.target.closest('.save-btn');
-    if (link) {
-        const drink = apiDrinks.find(d => String(d.id) === link.dataset.id);
-        if (drink) showDetails(drink);
-    }
-    if (saveBtn) {
-        const drink = apiDrinks.find(d => String(d.id) === saveBtn.dataset.id);
-        if (drink) saveCocktail(drink, saveBtn);
-    }
-});
-
-
-const savedList = document.querySelector('#saved-list');
-const savedStatus = document.querySelector('#saved-status');
-const savedError = document.querySelector('#saved-error');
-let savedDrinks = [];
 
 function toSavedRecord(drink) {
     return {
-        id: drink.apiId,                 
+        id: drink.apiId,
         name: drink.name,
         ingredients: drink.ingredients,
         instructions: drink.instructions,
@@ -338,26 +177,6 @@ function fromSavedRecord(record) {
     };
 }
 
-function showSavedError(message) {
-    savedError.textContent = message;
-    savedError.hidden = message === '';
-}
-
-async function renderSaved() {
-    try {
-        const records = await getAllItems();
-        savedDrinks = records.map(fromSavedRecord);
-        renderDrinks(savedDrinks, savedList, ['delete']);
-        savedStatus.textContent = records.length
-            ? `Збережено рецептів: ${records.length}`
-            : 'Поки що немає збережених рецептів. Натисніть «♡ Зберегти рецепт» на картці коктейлю.';
-        showSavedError('');
-    } catch (error) {
-        console.error('IndexedDB недоступна:', error);
-        showSavedError('Збереження рецептів недоступне в цьому браузері (можливо, увімкнено приватний режим).');
-    }
-}
-
 async function saveCocktail(drink, button) {
     try {
         const exists = await getItem(drink.apiId);
@@ -368,42 +187,311 @@ async function saveCocktail(drink, button) {
             await addItem(toSavedRecord(drink));
             button.textContent = '✔ Збережено';
         }
-        await renderSaved();
     } catch (error) {
         console.error('Не вдалося зберегти рецепт:', error);
-        showSavedError('Не вдалося зберегти рецепт. Спробуйте ще раз.');
+        button.textContent = 'Помилка збереження';
     }
 }
 
-savedList.addEventListener('click', async event => {
-    const link = event.target.closest('.details-link');
-    const deleteBtn = event.target.closest('.delete-btn');
-    if (link) {
-        const drink = savedDrinks.find(d => d.id === link.dataset.id);
-        if (drink) showDetails(drink);
+const customDrinks = loadFromLocalStorage();
+console.log(`localStorage: відновлено власних рецептів — ${customDrinks.length}`);
+
+function renderHomeView(container, params, query) {
+    container.append(cloneTemplate('home-template'));
+
+    const type = query.get('type') || 'all';
+    const app = createCatalogApp([...initialDrinks, ...customDrinks], drink => showDetails(drink), type);
+    const catalog = app.mount(container.querySelector('#catalog-app'));
+
+    initAddForm(container, catalog);
+    initApiSearch(container, query.get('q') || DEFAULT_QUERY);
+
+    if (query.get('type')) {
+        container.querySelector('#recipes')?.scrollIntoView();
     }
-    if (deleteBtn) {
+    return () => app.unmount();
+}
+
+async function renderCocktailView(container, params) {
+    const back = createEl('a', 'back-link', '← До каталогу');
+    back.href = '#/';
+    back.setAttribute('data-link', '');
+    const status = createEl('p', 'api-status is-loading', 'Завантаження рецепта…');
+    container.append(back, status);
+
+    let drink = null;
+    let fromOffline = false;
+    try {
+        const data = await fetchJson(`${API_LOOKUP_URL}?i=${encodeURIComponent(params.id)}`);
+        if (Array.isArray(data.drinks) && data.drinks.length > 0) {
+            drink = mapApiDrink(data.drinks[0]);
+        }
+    } catch (error) {
+        console.warn('API недоступне, шукаємо рецепт у збережених (IndexedDB):', error);
+    }
+
+    if (!drink) {
+        try {
+            const record = await getItem(params.id);
+            if (record) {
+                drink = fromSavedRecord(record);
+                fromOffline = true;
+            }
+        } catch (error) {
+            console.error('IndexedDB недоступна:', error);
+        }
+    }
+
+    status.remove();
+
+    if (!drink) {
+        const error = createEl('p', 'api-error', 'Рецепт не знайдено або немає з’єднання з інтернетом.');
+        container.append(error);
+        return;
+    }
+
+    document.title = `${drink.name} — Каталог рецептів напоїв`;
+    const page = createEl('section', 'detail-page');
+    const left = createEl('div', 'detail-page__media');
+    const img = document.createElement('img');
+    img.className = 'detail-page__image';
+    img.src = drink.image;
+    img.alt = drink.alt;
+    left.append(createEl('h2', '', drink.name), img);
+
+    const saveBtn = createEl('button', 'btn-secondary save-btn', '♡ Зберегти рецепт');
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', () => saveCocktail(drink, saveBtn));
+    left.append(saveBtn);
+    if (fromOffline) {
+        left.append(createEl('p', 'offline-note', '📴 Немає зв’язку з API — показано збережену копію з IndexedDB.'));
+    }
+
+    const right = createEl('div', 'detail-page__info');
+    page.append(left, right);
+    container.append(page);
+    showDetails(drink, right);        
+}
+
+async function renderSavedView(container) {
+    container.append(cloneTemplate('saved-template'));
+    const list = container.querySelector('#saved-list');
+    const status = container.querySelector('#saved-status');
+    const errorEl = container.querySelector('#saved-error');
+    let savedDrinks = [];
+
+    async function refresh() {
+        try {
+            const records = await getAllItems();
+            savedDrinks = records.map(fromSavedRecord);
+            renderDrinks(savedDrinks, list, ['delete']);
+            status.textContent = records.length
+                ? `Збережено рецептів: ${records.length}`
+                : 'Поки що немає збережених рецептів. Натисніть «♡ Зберегти рецепт» на картці коктейлю.';
+        } catch (error) {
+            console.error('IndexedDB недоступна:', error);
+            errorEl.textContent = 'Збереження рецептів недоступне в цьому браузері (можливо, увімкнено приватний режим).';
+            errorEl.hidden = false;
+        }
+    }
+
+    list.addEventListener('click', async event => {
+        const deleteBtn = event.target.closest('.delete-btn');
+        if (!deleteBtn) return;
         const drink = savedDrinks.find(d => d.id === deleteBtn.dataset.id);
         if (!drink) return;
         try {
             await deleteItem(drink.apiId);
-            await renderSaved();
+            await refresh();
         } catch (error) {
             console.error('Не вдалося видалити рецепт:', error);
-            showSavedError('Не вдалося видалити рецепт.');
+        }
+    });
+
+    await refresh();
+}
+
+function renderNotFoundView(container, path) {
+    const box = createEl('section', 'not-found');
+    const home = createEl('a', 'btn', 'На головну');
+    home.href = '#/';
+    home.setAttribute('data-link', '');
+    box.append(
+        createEl('p', 'not-found__code', '404'),
+        createEl('h2', '', 'Сторінку не знайдено'),
+        createEl('p', '', `Адреса «${path}» не існує в каталозі.`),
+        home
+    );
+    container.append(box);
+    document.title = 'Не знайдено — Каталог рецептів напоїв';
+}
+
+const routes = [
+    { path: '/', name: 'home', title: 'Каталог', view: renderHomeView },
+    { path: '/cocktails/:id', name: 'details', title: 'Рецепт', view: renderCocktailView },
+    { path: '/saved', name: 'saved', title: 'Збережені рецепти', view: renderSavedView },
+];
+
+
+function initAddForm(root, catalog) {
+    const addForm = root.querySelector('#add-form');
+    const nameInput = root.querySelector('#drink-name');
+    const typeSelect = root.querySelector('#drink-type');
+    const timeInput = root.querySelector('#drink-time');
+    const instructionsInput = root.querySelector('#drink-instructions');
+    const alcoholCheckbox = root.querySelector('#drink-alcohol');
+    const formMessage = root.querySelector('#add-form-message');
+
+    function showFieldError(input, message) {
+        input.setCustomValidity(message);
+        input.classList.toggle('is-invalid', message !== '');
+        root.querySelector(`#${input.id}-error`).textContent = message;
+    }
+
+    function validateTime() {
+        const value = timeInput.value;
+        if (value === '') {
+            showFieldError(timeInput, 'Вкажіть час приготування');
+        } else if (Number(value) <= 0) {
+            showFieldError(timeInput, 'Час приготування має бути більшим за 0 хвилин');
+        } else if (!Number.isInteger(Number(value))) {
+            showFieldError(timeInput, 'Вкажіть ціле число хвилин');
+        } else {
+            showFieldError(timeInput, '');
         }
     }
+
+    function validateName() {
+        const name = nameInput.value.trim();
+        if (name === '') {
+            showFieldError(nameInput, 'Введіть назву напою');
+        } else if (name.length < 2) {
+            showFieldError(nameInput, 'Назва має містити щонайменше 2 символи');
+        } else {
+            showFieldError(nameInput, '');
+        }
+    }
+
+    timeInput.addEventListener('input', validateTime);
+    nameInput.addEventListener('input', validateName);
+
+    addForm.addEventListener('submit', event => {
+        event.preventDefault();
+        validateName();
+        validateTime();
+        if (!addForm.checkValidity()) {
+            addForm.reportValidity();
+            formMessage.textContent = '';
+            return;
+        }
+
+        const name = nameInput.value.trim();
+        const newDrink = {
+            id: Date.now(),
+            slug: `custom-${Date.now()}`,
+            name,
+            type: typeSelect.value,
+            alcohol: alcoholCheckbox.checked,
+            timeMinutes: Number(timeInput.value),
+            difficulty: 'Власний рецепт',
+            image: PLACEHOLDER_IMAGE,
+            alt: `Ілюстрація-заглушка для напою «${name}»`,
+            description: 'Рецепт додано через форму.',
+            ingredients: [],
+            steps: [],
+            instructions: instructionsInput.value.trim(),
+        };
+
+        catalog.addDrink(newDrink);
+        customDrinks.push(newDrink);
+        saveToLocalStorage(customDrinks);
+        console.log('Додано рецепт:', newDrink);
+
+        addForm.reset();
+        formMessage.textContent = `Рецепт «${name}» додано до каталогу ✔`;
+    });
+}
+
+
+function initApiSearch(root, initialQuery) {
+    const apiList = root.querySelector('#api-list');
+    const apiStatus = root.querySelector('#api-status');
+    const apiError = root.querySelector('#api-error');
+    const apiRefresh = root.querySelector('#api-refresh');
+    let apiDrinks = [];
+    let lastQuery = initialQuery;
+
+    function setLoading(isLoading) {
+        apiStatus.classList.toggle('is-loading', isLoading);
+        apiRefresh.disabled = isLoading;
+        if (isLoading) apiStatus.textContent = 'Завантаження…';
+    }
+
+    function showApiError(message) {
+        apiError.textContent = message;
+        apiError.hidden = message === '';
+    }
+
+    async function loadCocktails(query = lastQuery) {
+        lastQuery = query;
+        setLoading(true);
+        showApiError('');
+        try {
+            const data = await fetchJson(`${API_SEARCH_URL}?s=${encodeURIComponent(query)}`);
+            console.log('Відповідь API:', data);
+
+            if (!Array.isArray(data.drinks)) {
+                apiDrinks = [];
+                apiList.innerHTML = '';
+                showApiError(`Рецептів за такою назвою не знайдено («${query}»).`);
+                apiStatus.textContent = 'Знайдено: 0';
+                return;
+            }
+
+            apiDrinks = data.drinks.map(mapApiDrink);
+            renderDrinks(apiDrinks, apiList, ['save']);
+            apiStatus.textContent = `Знайдено коктейлів за запитом «${query}»: ${apiDrinks.length}`;
+        } catch (error) {
+            apiStatus.textContent = '';
+            showApiError(describeFetchError(error));
+            console.error('Помилка запиту до API:', error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    apiRefresh.addEventListener('click', () => loadCocktails());
+
+    apiList.addEventListener('click', event => {
+        const saveBtn = event.target.closest('.save-btn');
+        if (!saveBtn) return;
+        const drink = apiDrinks.find(d => String(d.id) === saveBtn.dataset.id);
+        if (drink) saveCocktail(drink, saveBtn);
+    });
+
+    loadCocktails(initialQuery);
+    if (initialQuery !== DEFAULT_QUERY) {
+        root.querySelector('#cocktail-search').scrollIntoView();
+    }
+}
+
+
+document.querySelector('#search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const query = document.querySelector('#search-drink').value.trim();
+    if (query === '') return;
+    navigate(`/?q=${encodeURIComponent(query)}`);
 });
 
-async function initSaved() {
+
+async function start() {
     try {
         await openDB();
         await migrateFromLocalStorage();
     } catch (error) {
         console.error('Помилка відкриття IndexedDB:', error);
     }
-    await renderSaved();
+    router();                    
 }
 
-loadCocktails(DEFAULT_QUERY);
-initSaved();
+start();

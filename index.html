@@ -13,18 +13,20 @@
     <script src="js/components.js" defer></script>
     <script src="js/storage.js" defer></script>
     <script src="js/animation.js" defer></script>
+    <script src="js/router.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
 
   <header class="site-header">
     <h1>Каталог рецептів напоїв</h1>
-    <nav class="main-nav" aria-label="Категорії напоїв">
-      <a href="#recipes" data-filter="all">Усі напої</a>
-      <a href="#recipes" data-filter="hot">Гарячі напої</a>
-      <a href="#recipes" data-filter="cold">Холодні напої</a>
-      <a href="#recipes" data-filter="alco">Коктейлі</a>
-      <a href="#recipes" data-filter="non-alco">Безалкогольні коктейлі</a>
+    <nav class="main-nav" aria-label="Розділи та категорії">
+      <a href="#/" data-link>Каталог</a>
+      <a href="#/?type=hot" data-link>Гарячі напої</a>
+      <a href="#/?type=cold" data-link>Холодні напої</a>
+      <a href="#/?type=alco" data-link>Коктейлі</a>
+      <a href="#/?type=non-alco" data-link>Безалкогольні</a>
+      <a href="#/saved" data-link>♡ Збережені</a>
     </nav>
 
     <form action="#" method="get" role="search" class="search-form" id="search-form">
@@ -39,71 +41,8 @@
 
   <div class="layout">
 
-  <main>
-
-  <div id="catalog-app"></div>
-
-  <section id="add-recipe">
-    <h2>Додати свій рецепт</h2>
-    <form id="add-form" class="add-form" action="#" method="post">
-      <div class="field">
-        <label for="drink-name">Назва напою *</label>
-        <input type="text" id="drink-name" name="name" required minlength="2" maxlength="60" placeholder="Наприклад, Лимонад">
-        <p class="field-error" id="drink-name-error" aria-live="polite"></p>
-      </div>
-
-      <div class="field">
-        <label for="drink-type">Тип напою</label>
-        <select id="drink-type" name="type">
-          <option value="hot">Гарячий напій</option>
-          <option value="cold" selected>Холодний напій</option>
-          <option value="alco">Коктейль (алкогольний)</option>
-          <option value="non-alco">Безалкогольний коктейль</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="drink-time">Час приготування, хв *</label>
-        <input type="number" id="drink-time" name="timeMinutes" required min="1" max="600" step="1" placeholder="5">
-        <p class="field-error" id="drink-time-error" aria-live="polite"></p>
-      </div>
-
-      <div class="field field--wide">
-        <label for="drink-instructions">Спосіб приготування</label>
-        <textarea id="drink-instructions" name="instructions" rows="3" maxlength="1000" placeholder="Коротко опишіть кроки"></textarea>
-      </div>
-
-      <div class="checkbox-field field--wide">
-        <input type="checkbox" id="drink-alcohol" name="alcohol">
-        <label for="drink-alcohol">Містить алкоголь</label>
-      </div>
-
-      <div class="field--wide form-actions">
-        <button type="submit">Додати рецепт</button>
-        <p class="form-message" id="add-form-message" role="status"></p>
-      </div>
-    </form>
-  </section>
-
-  <section id="cocktail-search">
-    <h2>Коктейлі зі світу</h2>
-    <p class="section-note">Дані завантажуються з відкритого API <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener">TheCocktailDB</a>. Скористайтеся пошуком у шапці сайту (назви англійською: mojito, margarita, coffee…).</p>
-    <div class="api-toolbar">
-      <p id="api-status" class="api-status" role="status" aria-live="polite"></p>
-      <button type="button" id="api-refresh" class="btn-secondary">Оновити</button>
-    </div>
-    <p id="api-error" class="api-error" role="alert" hidden></p>
-    <div class="cards" id="api-list"></div>
-  </section>
-
-  <section id="saved">
-    <h2>Збережені рецепти</h2>
-    <p class="section-note">Коктейлі, які ви зберегли кнопкою «Зберегти рецепт», зберігаються в IndexedDB вашого браузера й доступні навіть без інтернету.</p>
-    <p id="saved-status" class="api-status" role="status" aria-live="polite"></p>
-    <p id="saved-error" class="api-error" role="alert" hidden></p>
-    <div class="cards" id="saved-list"></div>
-  </section>
-
+  <main id="app" tabindex="-1">
+    <p class="api-status">Завантаження…</p>
   </main>
 
   <aside id="recipe-details" aria-live="polite">
@@ -119,6 +58,73 @@
     <p>&copy; 2026 Каталог рецептів напоїв.</p>
     <p>Розробник: Костюк Дарʼя</p>
   </footer>
+
+  <template id="home-template">
+    <div id="catalog-app"></div>
+
+    <section id="add-recipe">
+      <h2>Додати свій рецепт</h2>
+      <form id="add-form" class="add-form" action="#" method="post">
+        <div class="field">
+          <label for="drink-name">Назва напою *</label>
+          <input type="text" id="drink-name" name="name" required minlength="2" maxlength="60" placeholder="Наприклад, Лимонад">
+          <p class="field-error" id="drink-name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="drink-type">Тип напою</label>
+          <select id="drink-type" name="type">
+            <option value="hot">Гарячий напій</option>
+            <option value="cold" selected>Холодний напій</option>
+            <option value="alco">Коктейль (алкогольний)</option>
+            <option value="non-alco">Безалкогольний коктейль</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="drink-time">Час приготування, хв *</label>
+          <input type="number" id="drink-time" name="timeMinutes" required min="1" max="600" step="1" placeholder="5">
+          <p class="field-error" id="drink-time-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field field--wide">
+          <label for="drink-instructions">Спосіб приготування</label>
+          <textarea id="drink-instructions" name="instructions" rows="3" maxlength="1000" placeholder="Коротко опишіть кроки"></textarea>
+        </div>
+
+        <div class="checkbox-field field--wide">
+          <input type="checkbox" id="drink-alcohol" name="alcohol">
+          <label for="drink-alcohol">Містить алкоголь</label>
+        </div>
+
+        <div class="field--wide form-actions">
+          <button type="submit">Додати рецепт</button>
+          <p class="form-message" id="add-form-message" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="cocktail-search">
+      <h2>Коктейлі зі світу</h2>
+      <p class="section-note">Дані завантажуються з відкритого API <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener">TheCocktailDB</a>. Скористайтеся пошуком у шапці сайту (назви англійською: mojito, margarita, coffee…).</p>
+      <div class="api-toolbar">
+        <p id="api-status" class="api-status" role="status" aria-live="polite"></p>
+        <button type="button" id="api-refresh" class="btn-secondary">Оновити</button>
+      </div>
+      <p id="api-error" class="api-error" role="alert" hidden></p>
+      <div class="cards" id="api-list"></div>
+    </section>
+  </template>
+
+  <template id="saved-template">
+    <section id="saved">
+      <h2>Збережені рецепти</h2>
+      <p class="section-note">Коктейлі, які ви зберегли кнопкою «Зберегти рецепт», зберігаються в IndexedDB вашого браузера й доступні навіть без інтернету.</p>
+      <p id="saved-status" class="api-status" role="status" aria-live="polite"></p>
+      <p id="saved-error" class="api-error" role="alert" hidden></p>
+      <div class="cards" id="saved-list"></div>
+    </section>
+  </template>
 
 </body>
 </html>
