@@ -77,32 +77,46 @@ function renderDrinks(list, container, actions = []) {
 }
 
 function showDetails(drink, container = document.querySelector('#details-content')) {
-    const ingredients = drink.ingredients.length
-        ? `<h4>Інгредієнти</h4><ul>${drink.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>`
-        : '';
-    const steps = drink.steps.length
-        ? `<h4>Кроки приготування</h4><ol>${drink.steps.map(s => `<li>${s}</li>`).join('')}</ol>`
-        : '';
-    const instructions = drink.instructions
-        ? `<h4>Спосіб приготування</h4><p>${drink.instructions.replace(/\n/g, '<br>')}</p>`
-        : '';
+    container.innerHTML = '';                     
 
-    container.innerHTML = `
-        <article class="details-card">
-            ${createGlassMarkup()}
-            <h3>${drink.name}</h3>
-            <p class="card__meta">${drink.timeMinutes ? `⏱ ${drink.timeMinutes} хв · ` : ''}${TYPE_LABELS[drink.type]}</p>
-            ${ingredients}${steps}${instructions}
-        </article>`;
+    const article = createEl('article', 'details-card');
+    article.insertAdjacentHTML('afterbegin', createGlassMarkup());
 
+    const meta = createEl('p', 'card__meta',
+        `${drink.timeMinutes ? `⏱ ${drink.timeMinutes} хв · ` : ''}${TYPE_LABELS[drink.type]}`);
+    article.append(createEl('h3', '', drink.name), meta);
+
+    function appendList(title, tag, items) {
+        if (!items.length) return;
+        const list = document.createElement(tag);
+        items.forEach(item => list.append(createEl('li', '', item)));
+        article.append(createEl('h4', '', title), list);
+    }
+
+    appendList('Інгредієнти', 'ul', drink.ingredients);
+    appendList('Кроки приготування', 'ol', drink.steps);
+
+    if (drink.instructions) {
+        article.append(
+            createEl('h4', '', 'Спосіб приготування'),
+            createEl('p', 'details-instructions', drink.instructions)
+        );
+    }
+
+    container.append(article);
     startPour(container, drink);
 }
 
-
+const USE_LOCAL_API = location.port === '3000';
 const API_URL = '/api/cocktails';
-const searchUrl = query => `${API_URL}?search=${encodeURIComponent(query)}`;
-const lookupUrl = id => `${API_URL}/${encodeURIComponent(id)}`;
-const DEFAULT_QUERY = '';         
+const PUBLIC_API = 'https://www.thecocktaildb.com/api/json/v1/1';
+const searchUrl = query => USE_LOCAL_API
+    ? `${API_URL}?search=${encodeURIComponent(query)}`
+    : `${PUBLIC_API}/search.php?s=${encodeURIComponent(query)}`;
+const lookupUrl = id => USE_LOCAL_API
+    ? `${API_URL}/${encodeURIComponent(id)}`
+    : `${PUBLIC_API}/lookup.php?i=${encodeURIComponent(id)}`;
+const DEFAULT_QUERY = USE_LOCAL_API ? '' : 'margarita';  
 
 function mapApiDrink(apiDrink) {
     const ingredients = [];
@@ -272,7 +286,7 @@ async function renderCocktailView(container, params) {
     const right = createEl('div', 'detail-page__info');
     page.append(left, right);
     container.append(page);
-    showDetails(drink, right);     
+    showDetails(drink, right);      
 }
 
 async function renderSavedView(container) {
@@ -495,7 +509,7 @@ async function start() {
     } catch (error) {
         console.error('Помилка відкриття IndexedDB:', error);
     }
-    router();                
+    router();                    
 }
 
 start();

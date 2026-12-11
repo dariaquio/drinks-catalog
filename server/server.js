@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC_DIR = path.join(__dirname, '..');    
+const PUBLIC_DIR = path.join(__dirname, '..');        
 const DATA_FILE = path.join(__dirname, 'data', 'cocktails.json');
 
 const cocktails = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
@@ -22,7 +22,10 @@ const MIME_TYPES = {
 };
 
 function sendJson(res, statusCode, data) {
-    res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.writeHead(statusCode, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+    });
     res.end(JSON.stringify(data));
 }
 
@@ -58,7 +61,7 @@ function serveStatic(res, pathname) {
             return;
         }
         const type = MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
-        res.writeHead(200, { 'Content-Type': type });
+        res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' });
         res.end(content);
     });
 }
